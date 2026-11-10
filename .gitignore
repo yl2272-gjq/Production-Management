@@ -1,0 +1,48 @@
+# 本机配置、密钥
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config/
+*.local.json
+
+# Python、依赖与缓存
+python/
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 运行数据与业务附件
+data/
+share/
+uploads/
+cards/
+originals/
+output/
+outputs/
+backup/
+backups/
+logs/
+temp/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.log
+*.xls
+*.xlsx
+*.pdf
+*.zip
+*.7z
+
+# 本机工具配置
+.claude/
+.codex/
+.superpowers/
+.idea/
+.vscode/

@@ -1,0 +1,830 @@
+/*
+ * 机加车间排产看板 — 样式表
+ *
+ * 兼容 Chrome 109+ / Firefox ESR 115+
+ * 不使用 CSS 变量 (var()) 或 CSS Nesting
+ * 不使用 CSS 变量以保证旧浏览器兼容
+ */
+
+/* ══════════════════════════════════════════════════════════ */
+/* 基础重置 & 全局样式 */
+/* ══════════════════════════════════════════════════════════ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 14px;
+    min-width: 900px;
+}
+
+body {
+    font-family: "Microsoft YaHei", "SimHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    color: #333;
+    background: #f5f6f8;
+    line-height: 1.5;
+    padding: 0 24px 40px;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 顶部标题栏 */
+/* ══════════════════════════════════════════════════════════ */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0;
+    border-bottom: 2px solid #3b82f6;
+    margin-bottom: 16px;
+}
+
+.header-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1e3a5f;
+}
+
+.header-update {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 设置面板（可折叠） */
+/* ══════════════════════════════════════════════════════════ */
+
+.settings {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    user-select: none;
+    color: #555;
+    font-weight: 600;
+    transition: background 0.15s;
+}
+
+.settings-header:hover {
+    background: #f0f4ff;
+}
+
+.settings-arrow {
+    display: inline-block;
+    width: 16px;
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+    text-align: center;
+}
+
+.settings.open .settings-arrow {
+    transform: rotate(90deg);
+}
+
+.settings-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.settings.open .settings-body {
+    max-height: 200px;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    gap: 12px;
+}
+
+.settings-label {
+    width: 100px;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+    color: #666;
+    text-align: right;
+}
+
+.settings-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #333;
+}
+
+.settings-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.settings-time {
+    flex: 0 0 140px;
+}
+
+.settings-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    border-top: 1px solid #eee;
+}
+
+.settings-status {
+    font-size: 0.85rem;
+    color: #888;
+    margin-left: 8px;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 按钮 */
+/* ══════════════════════════════════════════════════════════ */
+
+.btn {
+    padding: 6px 18px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.btn:active {
+    transform: scale(0.98);
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: #fff;
+    border-color: #3b82f6;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+}
+
+.btn-accent {
+    background: #f59e0b;
+    color: #fff;
+    border-color: #f59e0b;
+}
+
+.btn-accent:hover {
+    background: #d97706;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 操作栏 */
+/* ══════════════════════════════════════════════════════════ */
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 0;
+    margin-bottom: 12px;
+}
+
+.toolbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.toolbar-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar-label {
+    font-size: 0.9rem;
+    color: #666;
+    white-space: nowrap;
+}
+
+.toolbar-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #333;
+}
+
+.toolbar-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.toolbar-select {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #333;
+    background: #fff;
+    cursor: pointer;
+}
+
+.toolbar-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 概览表格 */
+/* ══════════════════════════════════════════════════════════ */
+
+.table-container {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.overview-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.overview-table thead th {
+    position: sticky;
+    top: 0;
+    background: #eef2f7;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #555;
+    border-bottom: 2px solid #d0d5dd;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.overview-table tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+/* 斑马条纹 */
+.overview-table tbody tr:nth-child(even) {
+    background: #fafbfc;
+}
+
+/* 行悬停 */
+.overview-table tbody tr.overview-row {
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.overview-table tbody tr.overview-row:hover {
+    background: #e8f0fe;
+}
+
+/* ── 状态高亮 ──────────────────────────────────────────── */
+
+/* 完全未排产 — 浅红 */
+tr.row-none td {
+    background: #ffe0e0 !important;
+}
+
+/* 部分排产 — 浅橙 */
+tr.row-partial td {
+    background: #fff3cd !important;
+}
+
+/* 已排产 — 正常（不额外着色） */
+tr.row-full td {
+    background: transparent;
+}
+
+/* 悬停时的高亮覆盖 */
+tr.row-none:hover td {
+    background: #fcd0d0 !important;
+}
+
+tr.row-partial:hover td {
+    background: #ffe69c !important;
+}
+
+/* 工序进度 & 完成时间高亮列的额外强调 */
+td.cell-progress,
+td.cell-completion {
+    font-weight: 500;
+}
+
+tr.row-none td.cell-progress,
+tr.row-none td.cell-completion {
+    color: #c0392b;
+}
+
+tr.row-partial td.cell-progress,
+tr.row-partial td.cell-completion {
+    color: #b45309;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 展开行（子表格） */
+/* ══════════════════════════════════════════════════════════ */
+
+.expand-row {
+    display: none;
+}
+
+.expand-row.open {
+    display: table-row;
+}
+
+.expand-row td {
+    padding: 0 !important;
+    border-bottom: 2px solid #c0c8d4 !important;
+}
+
+.expand-cell {
+    padding: 12px 16px 12px 32px;
+    background: #f8f9fb;
+}
+
+.sub-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.sub-table thead th {
+    background: #e8ecf2;
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    border-bottom: 1px solid #d0d5dd;
+    white-space: nowrap;
+}
+
+.sub-table tbody td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #e8ecf2;
+    vertical-align: middle;
+}
+
+.sub-table tbody tr:nth-child(even) {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.sub-table tbody tr:hover {
+    background: #e8f0fe;
+}
+
+/* 子表格中的未排产标记 */
+.sub-unscheduled {
+    color: #c0392b;
+    font-weight: 500;
+}
+
+.sub-same-day {
+    color: #16a34a;
+}
+
+.sub-next-day {
+    color: #2563eb;
+}
+
+.sub-daily-capacity {
+    color: #555;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 空状态 / 加载 / 错误 */
+/* ══════════════════════════════════════════════════════════ */
+
+.empty-state,
+.loading-state,
+.error-state {
+    display: none;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+.empty-state.visible,
+.loading-state.visible,
+.error-state.visible {
+    display: block;
+}
+
+.empty-text {
+    color: #999;
+    font-size: 1rem;
+}
+
+.loading-text {
+    color: #888;
+    font-size: 1rem;
+}
+
+.error-text {
+    color: #e74c3c;
+    font-size: 0.95rem;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 浏览器兼容性警告 */
+/* ══════════════════════════════════════════════════════════ */
+
+.compat-warning {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #e74c3c;
+    color: #fff;
+    text-align: center;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    z-index: 9999;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 滚动条：标准属性与旧版浏览器回退 */
+/* ══════════════════════════════════════════════════════════ */
+
+* { scrollbar-width: thin; scrollbar-color: #c1c1c1 #f1f1f1; }
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a1a1a1;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 状态标签 */
+/* ══════════════════════════════════════════════════════════ */
+
+.tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin: 1px 2px;
+    white-space: nowrap;
+}
+
+.tag-start {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.tag-processing {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.tag-end {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 标签导航栏 */
+/* ══════════════════════════════════════════════════════════ */
+
+.tab-nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid #3b82f6;
+    margin-bottom: 12px;
+}
+
+.tab-btn {
+    padding: 8px 24px;
+    border: none;
+    background: #e8ecf2;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-family: inherit;
+    color: #555;
+    border-radius: 4px 4px 0 0;
+    transition: background 0.15s, color 0.15s;
+}
+
+.tab-btn:hover {
+    background: #d0d8e4;
+}
+
+.tab-btn.active {
+    background: #3b82f6;
+    color: #fff;
+}
+
+/* 面板切换 */
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 上机计划 — 头部 */
+/* ══════════════════════════════════════════════════════════ */
+
+.machine-plan-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    margin-bottom: 10px;
+}
+
+.machine-plan-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1e3a5f;
+}
+
+.machine-plan-date-range {
+    font-size: 0.95rem;
+    color: #555;
+}
+
+.machine-plan-update {
+    font-size: 0.85rem;
+    color: #888;
+    margin-left: auto;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 上机计划 — 8列日历 Grid */
+/* ══════════════════════════════════════════════════════════ */
+
+.machine-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 6px;
+    /*
+     * 155px = header(~56px) + tab-nav(~44px) + machine-plan-header(~55px)
+     * 确保 8 列在 1920x1080 投屏下一屏完整显示，无需纵向滚动页面
+     */
+    height: calc(100vh - 155px);
+    min-height: 600px;
+}
+
+.day-column {
+    display: flex;
+    flex-direction: column;
+    background: #f8f9fb;
+    border-radius: 4px;
+    border: 1px solid #e0e3e8;
+    overflow: hidden;
+}
+
+.day-column.today {
+    border: 2px solid #3b82f6;
+    background: #eff6ff;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.15);
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 日期列头 */
+/* ══════════════════════════════════════════════════════════ */
+
+.day-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #eef2f7;
+    padding: 8px 6px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: #555;
+    border-bottom: 1px solid #d0d5dd;
+    flex-shrink: 0;
+}
+
+.day-header .day-date {
+    font-size: 1.05rem;
+}
+
+.day-header .day-weekday {
+    font-size: 0.78rem;
+    color: #888;
+    font-weight: 400;
+}
+
+.day-column.today .day-header {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.day-column.today .day-header .day-weekday {
+    color: #3b82f6;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 工序卡片列表（列内可滚动区域） */
+/* ══════════════════════════════════════════════════════════ */
+
+.day-card-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px;
+    /* Firefox ESR 115 滚动条样式 */
+    scrollbar-width: thin;
+    scrollbar-color: #ccc transparent;
+}
+
+/* Chrome 滚动条在卡片区域内 */
+.day-card-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.day-card-list::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 工序卡片 */
+/* ══════════════════════════════════════════════════════════ */
+
+.plan-card {
+    margin: 3px 2px;
+    padding: 7px 9px;
+    background: #fff;
+    border-radius: 4px;
+    border: 1px solid #e0e3e8;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    cursor: default;
+    transition: box-shadow 0.12s;
+}
+
+.plan-card:hover {
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.12);
+}
+
+.plan-card .pc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.plan-card .pc-task-no {
+    font-weight: 700;
+    font-size: 0.82rem;
+    color: #222;
+}
+
+.plan-card .pc-qty {
+    color: #666;
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.plan-card .pc-drawing {
+    color: #555;
+    font-size: 0.75rem;
+}
+
+.plan-card .pc-part {
+    color: #1e3a5f;
+    font-weight: 600;
+    font-size: 0.8rem;
+    margin: 2px 0;
+}
+
+.plan-card .pc-op {
+    color: #3b82f6;
+    font-weight: 600;
+    font-size: 0.78rem;
+    margin-top: 3px;
+    padding-top: 3px;
+    border-top: 1px solid #e8ecf2;
+}
+
+.plan-card .pc-machine {
+    color: #777;
+    font-size: 0.73rem;
+    margin-top: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 休息日占位 */
+/* ══════════════════════════════════════════════════════════ */
+
+.day-rest {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    color: #bbb;
+    font-size: 0.85rem;
+    font-weight: 500;
+    user-select: none;
+}
+
+/* ══════════════════════════════════════════════════════════ */
+/* 报工改造新增样式（Task 3 只做加法，对照 dashboard-demo） */
+/* ══════════════════════════════════════════════════════════ */
+
+/* 新增列的表头徽标 */
+.new-badge {
+    color: #3b82f6;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+/* 概览表「生产进度」：进度条 + 文本 */
+.cell-report { white-space: nowrap; }
+.report-bar {
+    display: inline-block;
+    width: 70px;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 6px;
+}
+.report-bar > span {
+    height: 100%;
+    background: #16a34a;
+    border-radius: 4px;
+}
+.report-text { font-size: 0.85rem; color: #555; }
+.report-text.full { color: #16a34a; font-weight: 600; }
+.report-none { color: #bbb; font-size: 0.85rem; }
+
+/* 全部工序完工（合格数够）→ 整行变绿（浅绿，与 tag-end 同系） */
+tr.row-done td { background: #d1fae5 !important; }
+tr.row-done:hover td { background: #b8f2d0 !important; }
+
+/* 子表「检验状态」三色（未开始灰/进行中橙/已完成绿） */
+.inspect-none { color: #999; }
+.inspect-progress { color: #b45309; font-weight: 500; }
+.inspect-done { color: #16a34a; font-weight: 600; }
+
+/* 子表「交检数/合格数」迷你进度条 */
+.sub-report { white-space: nowrap; }
+.sub-report .sr-bar {
+    display: inline-block;
+    width: 50px;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 3px;
+    overflow: hidden;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+.sub-report .sr-bar > span { height: 100%; background: #16a34a; border-radius: 3px; }
+.sub-report .sr-text { font-size: 0.8rem; color: #555; }
+.sub-report .sr-text.full { color: #16a34a; font-weight: 600; }
+
+/* 设置面板新增两行（交检/检验数据源），拉高展开高度 */
+.settings.open .settings-body {
+    max-height: 280px;
+}

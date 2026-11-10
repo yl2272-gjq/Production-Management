@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>统一扫码报工</title>
+<link rel="stylesheet" href="css/style.css?v=settings-d2-20261023">
+<link rel="stylesheet" href="css/industrial.css?v=settings-d2-20261023">
+<style>
+#correctionDialog { margin:auto; inset:0; max-height:90vh; overflow:auto; font:16px/1.6 "Microsoft YaHei",sans-serif; }
+#correctionDialog h3 { margin-bottom:12px; }
+#correctionDialog p { margin:12px 0; }
+#correctionDialog input[type=number] { width:110px; margin:4px; padding:6px; }
+#correctionDialog input[type=text], #correctionReason { padding:6px; }
+#correctionDialog button { padding:7px 14px; margin:6px; cursor:pointer; }
+</style>
+</head>
+<body data-environment-endpoint="/api/health">
+
+<header id="topbar">
+  <span class="title">扫码报工</span>
+  <button class="topbtn" id="teamBtn" title="换班登录">未登录</button>
+  <select id="scopeSelect" class="hidden" aria-label="切换登记单位和班组"></select><button class="topbtn hidden" id="settingsBtn">设置</button>
+  <span class="spacer"></span>
+  <span class="clock" id="clock"></span>
+</header>
+<section class="identity-strip" aria-label="当前工作身份">
+  <div><span>单位</span><strong id="identityUnit">未登录</strong></div>
+  <div><span>班组</span><strong id="identityTeam">未登录</strong></div>
+  <div><span>登记类别</span><strong id="identityMode">未登录</strong></div>
+  <div><span>账号</span><strong id="identityAccount">未登录</strong></div>
+</section>
+
+<div id="main">
+  <!-- 左列：扫码 + 信息卡 + 数量录入（生产班/检验班同页，按班组模式切换） -->
+  <section id="left" class="panel">
+    <div id="scanBox">
+      <label for="scanInput" class="scan-label">扫描工序二维码</label>
+      <input id="scanInput" placeholder="请扫码" autocomplete="off" aria-describedby="scanHelp">
+      <div class="hint" id="scanHelp">扫码后核对工序，填写本次数量，按回车提交。</div>
+      <button id="retryPendingBtn" class="hidden">重新提交上一笔</button>
+    </div>
+
+    <p id="entryStatus" role="status" aria-live="polite">请先登录</p>
+    <div id="scanEmpty"><h2>请扫描工序二维码</h2><p>只填本次完成数量，不填累计数。</p></div>
+    <div id="infoCard" class="hidden">
+      <div class="ic-head"><span id="icOrderCode"></span><span id="icTeam"></span></div>
+      <div class="ic-body">
+        <div class="ic-taskno" id="icTaskNo"></div>
+        <div class="ic-grid">
+          <div class="ic-item"><div class="k">图号</div><div class="v" id="icDrawingNo"></div></div>
+          <div class="ic-item"><div class="k">零件名</div><div class="v" id="icPartName"></div></div>
+          <div class="ic-item"><div class="k">工序号</div><div class="v" id="icOpNo"></div></div>
+          <div class="ic-item"><div class="k">数量</div><div class="v" id="icQty"></div></div>
+          <div class="ic-item ic-opname" style="grid-column: 1 / -1;"><div class="k">工序内容</div><div class="v" id="icContent"></div></div>
+        </div>
+        <div id="progressRow">
+          <div class="labels"><span id="progText"></span><span id="progRemain"></span></div>
+          <div class="pbar" id="pbar"><div id="pbarFill" style="width:0%"></div></div>
+        </div>
+        <div id="frozenNote">任务已冻结，仍可交检</div>
+        <section id="firstArticleRow" class="first-article hidden" aria-label="首件检验">
+          <div class="first-article-status"><span>首件</span><strong id="firstArticleText" role="status" aria-live="polite"></strong><button type="button" id="firstArticleVoid" class="hidden">作废</button></div>
+          <div id="firstArticleActions" class="first-article-actions hidden">
+            <button type="button" id="firstArticlePass">首件合格</button>
+            <button type="button" id="firstArticleFail">首件不合格</button>
+          </div>
+          <div id="firstArticleReasonBox" class="hidden">
+            <label for="firstArticleReason">不合格原因</label>
+            <input id="firstArticleReason" maxlength="200" autocomplete="off" aria-describedby="firstArticleMessage">
+            <div class="first-article-actions">
+              <button type="button" id="firstArticleConfirmFail">确认不合格</button>
+              <button type="button" id="firstArticleCancel">取消</button>
+            </div>
+          </div>
+          <div id="firstArticleVoidBox" class="hidden">
+            <label for="firstArticleVoidReason">作废原因</label>
+            <input id="firstArticleVoidReason" maxlength="1000" autocomplete="off" aria-describedby="firstArticleMessage">
+            <div class="first-article-actions">
+              <button type="button" id="firstArticleConfirmVoid">确认作废</button>
+              <button type="button" id="firstArticleVoidCancel">取消</button>
+            </div>
+          </div>
+          <p id="firstArticleMessage" role="status" aria-live="polite"></p>
+        </section>
+        <p id="firstArticleWarning" class="first-article-warning hidden" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <!-- 生产：数量 stepper + 确认交检（数量框回车 = 确认） -->
+    <div id="qtyRow" class="hidden">
+      <label class="label" id="quantityLabel" for="qtyInput">本次交检数量</label>
+      <div class="stepper">
+        <button id="qtyMinus" aria-label="本次数量减一">−</button>
+        <input id="qtyInput" inputmode="numeric">
+        <button id="qtyPlus" aria-label="本次数量加一">＋</button>
+      </div>
+      <button id="confirmBtn">确认交检</button>
+    </div>
+
+    <!-- 检验班：合格数 + 不合格数 -->
+    <div id="qcRow" class="hidden">
+      <div class="qc-inputs">
+        <label class="label" for="qcOkInput">本次合格数</label>
+        <input id="qcOkInput" inputmode="numeric" placeholder="0">
+        <label class="label" for="qcNgInput">本次报废数</label>
+        <input id="qcNgInput" inputmode="numeric" placeholder="0">
+        <button id="qcConfirmBtn">确认检验</button>
+      </div>
+      <div class="note">可返工的不计报废，返工后再扫码登记合格数。只填本次数量。</div>
+    </div>
+  </section>
+
+  <!-- 右列：本班组今日清单 -->
+  <aside id="right" class="panel">
+    <h3>
+      <span><span id="listTitle">今日交检清单</span>（<span id="listTeamName">—</span>）</span>
+      <button id="historyBtn">历史记录</button>
+    </h3>
+    <div id="historyFilters" class="hidden" style="display:flex;gap:6px;flex-wrap:wrap;padding:8px">
+      <label>流程卡号 <input id="historySfc" placeholder="完整卡号" size="12"></label>
+      <label>任务号 <input id="historyTask" placeholder="完整任务号" size="12"></label>
+      <label>类别 <select id="historyChannel"><option value="">全部</option><option value="production">交检</option><option value="quality">检验</option><option value="direct">合格登记</option></select></label>
+      <label>状态 <select id="historyState"><option value="all">全部</option><option value="valid">有效</option><option value="voided">已作废</option></select></label>
+      <button id="historySearch">查询</button>
+      <button id="historyPrev" disabled>上一页</button><span id="historyPage"></span><button id="historyNext" disabled>下一页</button>
+      <span>已撤销流程卡的记录不计入合计。</span>
+    </div>
+    <div class="total" id="dayTotal">合计：<b>0</b> 件</div>
+    <ul id="reportList"><li class="empty">登录后显示本班组今日记录</li></ul>
+  </aside>
+</div>
+
+<dialog id="correctionDialog" aria-labelledby="correctionTitle" aria-describedby="correctionRecord" style="width:min(600px,90vw);border:1px solid #cbd5e1;border-radius:12px;padding:24px">
+  <h3 id="correctionTitle">更正记录</h3>
+  <p id="correctionRecord"></p>
+  <div id="correctionProduction"><label>更正数量 <input id="correctionQty" type="number" min="1" step="1"></label></div>
+  <div id="correctionQuality"><label>合格数 <input id="correctionGood" type="number" min="0" step="1"></label>
+    <label>报废数 <input id="correctionScrap" type="number" min="0" step="1"></label></div>
+  <p><label><input id="correctionVoided" type="checkbox">作废此记录</label></p>
+  <p><label>原因（必填） <input id="correctionReason" maxlength="1000" style="width:80%"></label></p>
+  <p id="correctionError" style="color:#b91c1c"></p>
+  <button id="correctionSave">保存</button> <button id="correctionClose">关闭</button>
+  <h4>修改记录</h4><pre id="correctionAudit" style="white-space:pre-wrap;max-height:30vh;overflow:auto"></pre>
+</dialog>
+
+<div id="taskStatus" style="padding:10px 20px;background:#eef4f8;color:#334155">未登录</div>
+<!-- 账号登录 / 换班 -->
+<div class="mask hidden" id="loginMask">
+  <div class="modal">
+    <h2 id="loginTitle">账号登录</h2>
+    <p class="sub" id="loginHint">请输入账号和密码</p>
+    <div class="team-cards" id="teamCards"></div>
+    <div class="pwd-row" id="loginView">
+      <input id="loginUsername" autocomplete="username" placeholder="账号" aria-label="账号"><input id="loginPwd" type="password" placeholder="密码" aria-label="密码" autocomplete="current-password">
+      <button class="btn primary" id="loginBtn">登录</button>
+    </div>
+    <div id="passwordChangeView" class="hidden">
+      <div class="password-field"><label for="changeNewPwd">新密码</label><div class="password-control">
+        <input id="changeNewPwd" type="password" autocomplete="new-password" aria-describedby="loginHint loginErr">
+        <button class="btn ghost" id="changeNewPwdShow" aria-label="显示或隐藏新密码" aria-pressed="false">显示</button>
+      </div></div>
+      <div class="password-field"><label for="changeConfirmPwd">再次输入</label><div class="password-control">
+        <input id="changeConfirmPwd" type="password" autocomplete="new-password" aria-describedby="loginHint loginErr">
+        <button class="btn ghost" id="changeConfirmPwdShow" aria-label="显示或隐藏再次输入的密码" aria-pressed="false">显示</button>
+      </div></div>
+      <div class="password-actions"><button class="btn primary" id="changePasswordBtn">确认修改</button>
+        <button class="btn ghost" id="passwordBackBtn">返回登录</button></div>
+    </div>
+    <div style="text-align:center;margin-top:10px">
+      <button class="btn ghost" id="loginCancel">关闭</button>
+    </div>
+    <div class="err" id="loginErr" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- 报工成功弹窗（停住，点按钮才关） -->
+<div class="mask hidden" id="okMask">
+  <div class="modal" id="okModal">
+    <h2 id="okTitle">已保存</h2>
+    <div class="ok-big">
+      <div class="qtyline" id="okQtyLine">本次交检 <b id="okQty">0</b> 件</div>
+    </div>
+    <div class="ok-info">
+      <div class="l">零件</div><div><span id="okTask"></span> / <span id="okPart"></span>（<span id="okDrawing"></span>）</div>
+      <div class="l" style="margin-top:6px">工序</div><div id="okOp"></div>
+      <div style="text-align:center"><span class="badge" id="okBadge"></span></div>
+      <div id="okPublicationState" class="note"></div>
+    </div>
+    <div class="ok-btns">
+      <button class="ok" id="okConfirm">继续扫码（Enter）</button>
+      <button class="cancel" id="okCancel">撤销本笔（Esc）</button>
+    </div>
+  </div>
+</div>
+
+<!-- 管理员设置页 -->
+<div class="mask hidden" id="setMask">
+  <div class="modal settings">
+    <div class="set-head">
+      <h2>设置</h2>
+      <button class="btn ghost" id="setClose">返回报工</button>
+    </div>
+    <div id="setRecoveryBanner" class="set-banner" role="status" hidden>数据已恢复，核对完成前暂停新登记、更正和共享盘同步</div>
+    <div id="setBody" class="set-body">
+      <nav class="set-nav" role="tablist" aria-label="设置分类" aria-orientation="vertical">
+        <button id="setTabAccounts" role="tab" aria-selected="true" aria-controls="setPanelAccounts" tabindex="0">账号</button>
+        <button id="setTabTasks" role="tab" aria-selected="false" aria-controls="setPanelTasks" tabindex="-1">任务采集</button>
+        <button id="setTabPublication" role="tab" aria-selected="false" aria-controls="setPanelPublication" tabindex="-1">共享盘同步</button>
+        <button id="setTabRecovery" role="tab" aria-selected="false" aria-controls="setPanelRecovery" tabindex="-1">备份恢复</button>
+        <button id="setTabCorrections" role="tab" aria-selected="false" aria-controls="setPanelCorrections" tabindex="-1">记录更正</button>
+      </nav>
+      <div class="set-content">
+        <section id="setPanelAccounts" class="set-panel" role="tabpanel" aria-labelledby="setTabAccounts">
+          <div class="set-title"><h3>账号</h3><div class="set-actions"><button id="accountsRefreshBtn" class="btn ghost">刷新</button><button id="newAccountBtn" class="btn primary">新增账号</button></div></div>
+          <p class="set-msg" id="setMsg-accounts" role="status" aria-live="polite" data-tone="info"></p>
+          <div id="accountList" class="set-table-scroll"></div>
+          <div id="accountEditor" class="set-editor hidden"></div>
+        </section>
+        <section id="setPanelTasks" class="set-panel" role="tabpanel" aria-labelledby="setTabTasks" hidden>
+          <div class="set-title"><h3>任务采集</h3><button id="tasksRefreshBtn" class="btn ghost">刷新</button></div>
+          <p class="set-msg" id="setMsg-tasks" role="status" aria-live="polite" data-tone="info"></p>
+          <div class="set-path"><label for="taskPublicationRoot">流程卡任务目录</label><input id="taskPublicationRoot" spellcheck="false"><button class="btn ghost" id="taskRootSaveBtn">保存</button></div>
+          <div class="set-actions"><button class="btn primary" id="pullBtn">立即采集</button></div>
+          <div id="syncStatus" class="set-table-scroll"></div>
+        </section>
+        <section id="setPanelPublication" class="set-panel" role="tabpanel" aria-labelledby="setTabPublication" hidden>
+          <div class="set-title"><h3>共享盘同步</h3><button class="btn ghost" id="publicationRefreshBtn">刷新</button></div>
+          <p class="set-msg" id="setMsg-publication" role="status" aria-live="polite" data-tone="info"></p>
+          <div class="set-path"><label for="actualPublicationRoot">报工数据目录</label><input id="actualPublicationRoot" spellcheck="false"><button class="btn ghost" id="actualRootSaveBtn">保存</button></div>
+          <p class="set-note">共享盘同步失败不影响本机登记，无需重复登记。</p>
+          <div id="publicationStatus" class="set-table-scroll"></div>
+        </section>
+        <section id="setPanelRecovery" class="set-panel" role="tabpanel" aria-labelledby="setTabRecovery" hidden>
+          <div class="set-title"><h3>备份恢复</h3><button class="btn ghost" id="recoveryRefreshBtn">刷新</button></div>
+          <p class="set-msg" id="setMsg-recovery" role="status" aria-live="polite" data-tone="info"></p>
+          <div id="recoveryDaily" role="status">每日备份：尚无记录</div>
+          <p class="set-note">每日自动备份一份，保留 30 天；升级前和手动备份另存。</p>
+          <div id="recoveryDirectory" class="set-note"></div>
+          <div class="set-actions"><button class="btn primary" id="recoveryCreateBtn">立即备份</button></div>
+          <div id="recoveryPackages" class="set-table-scroll"></div>
+          <div id="recoveryReconciliation" class="set-reconciliation" role="status" hidden></div>
+        </section>
+        <section id="setPanelCorrections" class="set-panel" role="tabpanel" aria-labelledby="setTabCorrections" hidden>
+          <div class="set-title"><h3>记录更正</h3><button class="btn ghost" id="correctionsRefreshBtn">刷新</button></div>
+          <p class="set-msg" id="setMsg-corrections" role="status" aria-live="polite" data-tone="info"></p>
+          <div class="set-filters">
+            <label for="admDate">日期</label><input id="admDate" type="date">
+            <label for="admTeam">班组</label><select id="admTeam"><option value="__all__">全部班组</option></select>
+            <label for="admSfc">流程卡号</label><input id="admSfc" placeholder="完整流程卡号"><button id="admSearch" class="btn ghost">查询</button>
+          </div>
+          <div id="admList" class="set-records" tabindex="-1"></div>
+          <div class="set-pagination"><button id="admPrev" class="btn ghost" disabled>上一页</button><span id="admPage">第 1 页 · 共 0 笔</span><button id="admNext" class="btn ghost" disabled>下一页</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<!-- 扫码拒绝提示：不遮挡、不抢焦点；下一次扫码、点击或 Esc 关闭 -->
+<div id="scanAlert" class="hidden" role="alert" data-tone="red">
+  <div class="sa-title">不能登记</div>
+  <div class="sa-msg" id="scanAlertMsg"></div>
+  <div class="sa-foot"><span>扫描下一张卡或按 Esc 关闭</span><button type="button" id="scanAlertClose" tabindex="-1">关闭</button></div>
+</div>
+
+<script src="css/industrial.js?v=settings-d2-20261023"></script>
+<script src="js/api.js?v=settings-d2-20261023"></script>
+<script src="js/app.js?v=settings-d2-20261023"></script>
+<script src="js/settings.js?v=settings-d2-20261023"></script>
+</body>
+</html>

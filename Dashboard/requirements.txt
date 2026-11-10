@@ -1,0 +1,6 @@
+# 与捆绑 python（3.8.10 embedded）及 python\wheels 离线 wheel 严格一致的版本组合。
+# 部署机无网：依赖已预装于 python\Lib\site-packages，整目录拷贝即部署；
+# 极端情况需重建环境时，可用 python\wheels 下 21 个离线 wheel 重装（含全部传递依赖）。
+fastapi==0.124.4
+uvicorn==0.33.0
+apscheduler==3.11.3

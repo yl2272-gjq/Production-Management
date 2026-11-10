@@ -1,0 +1,165 @@
+/* Progress page adapter on shared industrial tokens; plan, report and qualified stay in separate columns. */
+body {font-size:15px;}
+header.ui-head {padding:14px 28px;flex-wrap:wrap;gap:16px;}
+header.ui-head h1 {font-size:22px;margin:0;}
+header.ui-head p {margin:4px 0 0;font-size:13px;}
+main {max-width:1900px;padding:16px 28px 28px;}
+.primary,.selected {background:var(--ui-primary);border-color:var(--ui-primary);color:#fff;}
+.primary:hover,.selected:hover {background:var(--ui-header);}
+#refreshSources {min-height:42px;padding:8px 22px;font-weight:600;}
+
+/* View tabs: units first, the machine board set apart at the far right. */
+.view-tabs {gap:6px;border-bottom:2px solid var(--ui-line);padding-bottom:10px;}
+.view-tabs button {min-height:40px;padding:8px 18px;border-radius:var(--ui-radius);font-weight:600;}
+#actionStatus {margin:8px 0;font-size:13px;color:var(--ui-muted);}
+
+/* Sources: compact chips stay visible (contract R2.2); version cards and paths fold away. */
+.source-bar {background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius);padding:8px 12px;}
+.source-strip {display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:8px;}
+.source-chip {display:flex;flex-direction:column;gap:1px;padding:6px 10px;border:1px solid var(--ui-line);border-left:4px solid var(--ui-success);border-radius:4px;font-size:12.5px;line-height:1.45;background:var(--ui-surface);overflow-wrap:anywhere;}
+.source-chip .chip-head {display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;}
+.source-chip b {font-size:13px;color:var(--ui-ink);}
+.source-chip .chip-warn {color:var(--ui-warning);font-weight:600;}
+.source-chip .chip-status {font-weight:600;color:var(--ui-success);}
+.source-chip .chip-time {color:var(--ui-muted);font-variant-numeric:tabular-nums;}
+.source-chip.is-warn {border-left-color:var(--ui-warning);}
+.source-chip.is-warn .chip-status {color:var(--ui-warning);}
+.source-chip.is-bad {border-left-color:var(--ui-danger);background:#fdf6f5;}
+.source-chip.is-bad .chip-status {color:var(--ui-danger);}
+.source-chip.is-off {border-left-color:var(--ui-muted);border-left-style:dashed;}
+.source-chip.is-off .chip-status {color:var(--ui-muted);}
+.source-bar .source-panel {margin:0;padding:0;border:0;background:none;}
+.source-panel > summary {font-size:14px;color:var(--ui-ink);padding:4px 0;min-height:28px;}
+.source-panel > summary b {color:var(--ui-primary);}
+.source-panel[open] > summary {margin-bottom:8px;}
+#sourceDigest {color:var(--ui-muted);font-variant-numeric:tabular-nums;}
+#sourceDigest .digest-warn {color:var(--ui-warning);font-weight:600;}
+#sourceDigest .digest-bad {color:var(--ui-danger);font-weight:600;}
+.source-more {margin-top:10px;}
+.source-more > summary {font-size:13px;font-weight:600;color:var(--ui-primary);}
+.panel-title {font-size:14px;margin:12px 0 0;color:var(--ui-ink);}
+.source-grid {grid-template-columns:repeat(auto-fit,minmax(270px,1fr));}
+.source-warning {color:var(--ui-warning);}
+.source-bar .settings {margin:12px 0 0;}
+.error {color:var(--ui-danger);}
+.warning {color:var(--ui-warning);}
+
+/* Totals and filters */
+.stats {grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0;}
+.stats article {display:flex;align-items:baseline;justify-content:space-between;gap:8px;border:1px solid var(--ui-line);border-left:4px solid var(--ui-primary);padding:6px 14px;border-radius:var(--ui-radius);}
+.stats span {font-size:14px;}
+.stats strong {font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums;color:var(--ui-ink);}
+.toolbar {background:var(--ui-surface);padding:10px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);gap:12px 20px;flex-wrap:wrap;justify-content:flex-start;margin:0 0 10px;}
+.toolbar label {flex-wrap:nowrap;gap:8px;white-space:nowrap;}
+.toolbar .toolbar-search {flex:1 1 360px;}
+.toolbar .toolbar-search input {width:100%;}
+.toolbar input[type=checkbox] {min-height:0;width:18px;height:18px;}
+.table-head {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;}
+.table-head p {margin:0;}
+.scope-line {color:var(--ui-muted);font-size:13px;}
+.table-actions button,.pager button {min-height:36px;padding:6px 14px;}
+.pager {margin:10px 0;display:flex;gap:10px;align-items:center;}
+
+/* Progress table: part rows lead, procedure rows fold beneath. */
+.table-wrap {max-height:calc(100vh - 220px);min-height:320px;scrollbar-gutter:stable;border-color:var(--ui-line);}
+.progress-table {min-width:1180px;}
+.progress-table th {position:sticky;top:0;z-index:2;background:#e6edf1;padding:10px 12px;font-size:14px;color:var(--ui-header);}
+.progress-table td {padding:9px 12px;border-top:1px solid #dde6eb;max-width:none;vertical-align:middle;}
+.progress-table th.lane-plan,.progress-table th.lane-report,.progress-table th.lane-qual {border-left:2px solid var(--ui-line);}
+/* Plan carries device slots and parallel totals, so it gets the room; report/qualified hold short fractions. */
+.progress-table th.lane-plan {width:21%;}
+.progress-table th.lane-report,.progress-table th.lane-qual {width:13%;}
+.progress-table td:nth-child(n+4):nth-child(-n+6) {border-left:2px solid #e3eaee;}
+.progress-table .num {text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.progress-table small {font-size:12px;}
+tr.part-row td {background:var(--ui-surface);border-top:1px solid var(--ui-line);}
+tr.part-row td.part-info {min-width:170px;}
+tr.part-row td.part-info .part-drawing {display:block;font-size:16px;font-weight:700;color:var(--ui-ink);}
+tr.part-row td.part-info .part-drawing .nw {white-space:nowrap;}
+tr.part-row td.part-info .part-name {display:block;font-size:16px;color:var(--ui-ink);}
+.part-task {min-width:210px;}
+.part-toggle {display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;color:var(--ui-ink);font-weight:700;text-align:left;}
+.part-toggle:hover {color:var(--ui-primary);filter:none;}
+.chev {flex:none;width:18px;height:18px;border:1px solid var(--ui-line);border-radius:4px;position:relative;background:var(--ui-surface);}
+.chev::before {content:"";position:absolute;left:5px;top:4px;border:solid var(--ui-primary);border-width:0 2px 2px 0;width:5px;height:5px;transform:rotate(-45deg);}
+.part-toggle[aria-expanded=true] .chev::before {transform:rotate(45deg);left:5px;top:3px;}
+tr.proc-row td {background:#f5f8fa;font-size:14px;vertical-align:top;}
+tr.proc-row td.proc-name {padding-left:44px;}
+.proc-seq {display:inline-block;min-width:3em;margin-right:6px;font-weight:700;color:var(--ui-header);font-variant-numeric:tabular-nums;}
+tr.proc-row.complete td {background:#eef7f1;}
+tr.proc-row.data_error td {background:#fff3e9;}
+.part-hidden td {color:var(--ui-muted);}
+.toggle-hide {padding:4px 10px;font-size:13px;}
+.progress-table details summary {font-size:13px;}
+
+/* Lanes: done solid, unknown and needs-check striped grey; colours are the shared tokens only. */
+.lane {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;min-width:130px;}
+.lane-num {font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ui-muted);font-size:13px;}
+.lane-num b {font-size:16px;color:var(--ui-ink);}
+.lane-bar {display:flex;height:8px;border-radius:4px;background:#e1e8ec;overflow:hidden;}
+.lane-bar i {display:block;height:100%;}
+.lane-plan .seg-done {background:var(--ui-primary);}
+.lane-report .seg-done {background:var(--ui-header);}
+.lane-qual .seg-done {background:var(--ui-success);}
+.seg-unknown {background:repeating-linear-gradient(135deg,#9fb1bb 0 3px,#e1e8ec 3px 6px);}
+.lane-note {grid-column:1 / -1;font-size:12px;color:var(--ui-warning);}
+.lane-na {display:block;color:var(--ui-muted);font-size:13px;}
+.cell-plan,.cell-report,.cell-qual {font-variant-numeric:tabular-nums;}
+.plan-line {line-height:1.4;margin-bottom:6px;}
+.plan-line:last-child {margin-bottom:0;}
+.plan-line b {color:var(--ui-header);}
+.plan-line small {display:block;color:var(--ui-muted);}
+.plan-rest {color:var(--ui-warning);font-size:13px;}
+.cell-plan {min-width:240px;max-width:430px;overflow-wrap:anywhere;}
+.nw {white-space:nowrap;}
+.plan-dates {display:block;color:var(--ui-muted);}
+.plan-line-warn {border-left:3px solid var(--ui-warning);padding-left:6px;}
+.plan-line-warn .plan-rate {color:var(--ui-warning);font-weight:600;}
+.plan-line-muted .plan-rate {color:var(--ui-muted);}
+.plan-warning {display:block;}
+/* The procedure's answer: latest off-machine date, highlighted; orange when it cannot be trusted. */
+.plan-finish {display:block;margin-top:6px;padding:3px 8px;border-left:3px solid var(--ui-primary);background:rgba(23,100,122,.07);color:var(--ui-primary);}
+.plan-finish b {font-size:15px;color:var(--ui-header);}
+.plan-finish-warn {border-left-color:var(--ui-warning);background:rgba(134,84,8,.06);color:var(--ui-warning);font-weight:600;}
+.plan-legend {margin:0 0 8px;color:var(--ui-muted);font-size:13px;}
+.val-muted {color:var(--ui-muted);}
+.val-partial {color:var(--ui-warning);}
+.val-failed {color:var(--ui-danger);font-weight:600;}
+.cell-plan .plan-warning {color:var(--ui-warning);}
+.cell-qual .scrap-count {display:inline-block;margin-left:8px;color:var(--ui-danger);font-weight:600;white-space:nowrap;}
+.state {display:inline-block;padding:1px 8px;border:1px solid var(--ui-line);border-radius:4px;font-size:13px;white-space:nowrap;background:var(--ui-surface);}
+.state-complete {color:var(--ui-success);border-color:var(--ui-success);}
+.state-unknown {color:var(--ui-warning);border-color:var(--ui-warning);}
+.state-data_error {color:var(--ui-danger);border-color:var(--ui-danger);}
+.sfc-detail {max-width:460px;}
+#legacyPlans {border:1px solid var(--ui-line);}
+footer {color:var(--ui-muted);font-size:13px;margin-top:12px;}
+
+/* Machine board: 8 day columns, each scrolls on its own. */
+.machine-view {margin-top:10px;}
+.machine-head {display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:8px;}
+.machine-head h2 {font-size:18px;margin:0;color:var(--ui-header);}
+#planDateRange {font-size:14px;font-weight:400;color:var(--ui-muted);margin-left:8px;font-variant-numeric:tabular-nums;}
+.machine-snapshot {margin:0;flex:1;color:var(--ui-warning);font-size:13px;}
+.machine-view .settings {margin:0 0 10px;}
+.machine-grid {display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:calc(100vh - 260px);min-height:420px;overflow-x:auto;}
+.day-column {display:flex;flex-direction:column;min-height:0;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius);}
+.day-column.today {border:2px solid var(--ui-primary);}
+.day-header {display:flex;justify-content:space-between;align-items:baseline;padding:8px 10px;background:#e6edf1;border-bottom:1px solid var(--ui-line);}
+.day-column.today .day-header {background:var(--ui-primary);color:#fff;}
+.day-date {font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;}
+.day-weekday {font-size:13px;}
+.day-card-list {flex:1;overflow-y:auto;padding:5px;}
+.day-header .day-weekday {white-space:nowrap;}
+.plan-card {border:1px solid #d5e0e6;border-left:3px solid var(--ui-primary);border-radius:4px;padding:6px 7px;margin-bottom:6px;font-size:13px;line-height:1.45;overflow-wrap:anywhere;}
+.pc-row {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 6px;}
+.pc-task-no {font-weight:700;white-space:nowrap;}
+.pc-qty {flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ui-header);font-weight:600;}
+.pc-drawing,.pc-machine {color:var(--ui-muted);}
+.pc-machine {font-weight:600;}
+.day-rest,.day-empty {text-align:center;color:var(--ui-muted);padding:20px 0;font-size:13px;}
+.machine-state:empty {display:none;}
+.machine-state {color:var(--ui-muted);}
+
+@media(max-width:1400px){.plan-card{font-size:12.5px}.pc-task-no{font-size:12.5px}.day-date{font-size:15px}.stats{grid-template-columns:repeat(5,minmax(0,1fr))}.stats strong{font-size:20px}}
+@media(max-width:800px){header.ui-head{padding:12px 16px}main{padding:12px 16px}.toolbar label{width:100%}.toolbar input:not([type=checkbox]){width:100%}.table-wrap{max-height:70vh}}

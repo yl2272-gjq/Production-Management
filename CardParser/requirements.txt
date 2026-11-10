@@ -1,0 +1,12 @@
+# 与捆绑 python（3.14.7 embedded）及 python\wheels 离线 wheel 严格一致的版本组合，
+# 已在开发机（Python 3.14.7）实测通过：127 单测 + 真实数据验收全绿。
+# 部署机无网：首启 python\setup.bat 从 python\wheels 离线安装，不需要互联网。
+# 不用 OpenCV / pandas / OCR。
+pymupdf==1.28.2
+xlrd==2.0.2
+olefile==0.47
+zxing-cpp==3.1.1
+numpy==2.5.2
+Pillow==12.3.0
+openpyxl==3.1.5
+et-xmlfile==2.0.0

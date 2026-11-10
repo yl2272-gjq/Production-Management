@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>流程卡解析 · CardParser</title>
+<link rel="stylesheet" href="/static/style.css?v=ui-20261013">
+<link rel="stylesheet" href="/static/industrial.css?v=ui-20261013">
+</head>
+<body data-environment-endpoint="/api/defaults">
+<header class="ui-head">
+  <h1>流程卡解析</h1>
+  <p>解析流程卡，核对工序部门后分发到各模块；每批最多 100 张卡</p>
+</header>
+<main>
+  <div class="operator-bar"><label for="localActor">操作人</label><input id="localActor" type="text" value="本机操作员"><span>用于核对、台账和恢复的操作记录，非登录账号</span></div>
+
+  <section class="card" id="formCard">
+    <details class="fold-panel" open><summary class="fold-head"><h2>上传流程卡</h2><span class="fold-state" id="formFoldState"></span></summary><div class="fold-body">
+    <div id="cardUploadPanel">
+      <button class="upload-zone" id="cardDrop" type="button" disabled aria-describedby="cardUploadHelp cardQueueStatus">点击选择流程卡文件，或将文件拖到此处</button>
+      <input id="cardInput" type="file" accept=".xls,.pdf" multiple hidden aria-label="选择流程卡文件">
+      <p class="help" id="cardUploadHelp">支持 .xls / .pdf，可多选、可追加；单个文件不超过 64 MiB，合计不超过 256 MiB，每批最多 100 张卡。选好后点“开始解析”。</p>
+      <div id="cardQueue" class="upload-list"></div>
+      <div class="toolbar"><button id="cardClear" type="button" disabled>清空文件</button><button id="cardCancel" type="button" hidden disabled>取消上传</button></div>
+      <div id="cardQueueStatus" role="status" aria-live="polite">尚未选择文件</div>
+    </div>
+    <details id="cardAdvanced"><summary>从本机目录导入 · 输出目录</summary>
+    <label class="input-mode"><input id="cardDirectoryMode" type="checkbox">改用本机目录导入（会清空已选文件）</label>
+    <fieldset id="cardDirectoryFields" disabled><legend>本机目录</legend>
+    <div class="row">
+      <label>卡片目录</label>
+      <input id="cardDir" type="text">
+      <button id="btnBrowse" type="button">浏览</button>
+    </div>
+    <div class="row" hidden>
+      <label>排产库</label>
+      <select id="dbMode">
+        <option value="none" selected>草稿解析无需排产库</option>
+        <option value="latest">最新备份</option>
+        <option value="live">live 库</option>
+        <option value="custom">自定义路径</option>
+      </select>
+      <input id="dbPath" type="text" hidden>
+    </div>
+    <div class="hint" id="dbHint" hidden></div>
+    <h3>目录中的流程卡</h3>
+    <div class="toolbar">
+      <button id="btnAll" type="button">全选</button>
+      <button id="btnNone" type="button">全不选</button>
+      <span id="cardCount"></span>
+    </div>
+    <div id="cardsList" class="cards-list"></div>
+    </fieldset>
+    <div class="row"><label for="outDir">输出目录</label><input id="outDir" type="text" aria-describedby="outputHelp"></div>
+    <p class="help" id="outputHelp">默认按系统配置；如需修改，须在允许的目录内。</p>
+    </details>
+    <div class="err" id="formErr" role="status" aria-live="polite" hidden></div>
+    <button id="btnParse" class="primary" type="button">开始解析</button>
+    </div></details>
+  </section>
+
+  <section class="card" id="progressCard" hidden>
+    <h2>解析中…</h2>
+    <div class="bar"><div id="barFill"></div></div>
+    <div id="phaseText"></div>
+    <button id="btnParseStatusRetry" type="button" hidden disabled>重新查询解析状态</button>
+  </section>
+
+  <section class="card" id="resultCard" hidden>
+    <details class="fold-panel" open><summary class="fold-head"><h2>解析结果</h2><span class="fold-state" id="resultFoldState"></span></summary><div class="fold-body">
+    <div id="summary" class="summary"></div>
+    <div id="cardErrors" class="err" hidden></div>
+    <h3>各卡明细</h3>
+    <div id="cardsResult"></div>
+    <h3>标黄项</h3>
+    <div id="warnings"></div>
+    <h3>清洗动作</h3>
+    <div id="cleaning"></div>
+    <h3>重复输入</h3>
+    <div id="duplicates"></div>
+    <div id="noCardTasks" hidden></div>
+    <div class="outputs" id="outputs"></div>
+    <div class="toolbar">
+      <button id="btnOpenDir" type="button">打开输出目录</button>
+      <button id="btnAgain" type="button">重新解析</button>
+    </div>
+    </div></details>
+  </section>
+
+  <section class="card" id="reviewCard">
+    <details class="fold-panel" open><summary class="fold-head"><h2>核对与分发</h2><span class="fold-state"><span id="reviewFoldState"></span><span id="publishFoldState"></span></span></summary><div class="fold-body">
+    <div class="toolbar"><label for="draftBatch">批次</label><select id="draftBatch"></select><button id="btnDraftRefresh" type="button">刷新批次</button><button id="btnRecheck" type="button">按当前台账重新检查</button><button id="btnDiscard" class="toolbar-end" type="button" disabled>作废此批次</button></div>
+    <div class="toolbar"><button id="btnBatchPrev" type="button" disabled>上一页</button><span id="batchRange" role="status" aria-live="polite">正在读取批次</span><button id="btnBatchNext" type="button" disabled>下一页</button></div>
+    <details class="batch-cards" id="batchCards" open><summary>本批流程卡<span id="batchCardCount"></span></summary>
+      <div class="table-scroll" id="batchCardRows"></div>
+    </details>
+    <div id="reviewSummary" class="summary" role="status" aria-live="polite">请选择批次。</div>
+    <div id="reviewErrors" class="err" hidden></div>
+    <div class="toolbar"><input id="reviewQuery" type="text" placeholder="按 SFC、任务号、零件号、工序代码筛选"><label><input id="reviewProblems" type="checkbox">仅看待处理项</label><button id="btnSelectVisible" type="button">选择可见项</button><button id="btnClearSelected" type="button">清空选择</button></div>
+    <div class="table-scroll wide-table" id="reviewRows"></div>
+    <div class="row"><label for="assignUnit">分配部门</label><select id="assignUnit"><option value="">请选择</option><option value="JJ">机加车间</option><option value="HGX">修整车间</option><option value="PQ">喷涂车间</option><option value="CG">采购部</option><option value="ZL">质量部</option></select></div>
+    <div class="row"><label for="assignScope">保存范围</label><select id="assignScope" aria-describedby="assignScopeHelp"><option value="ledger_and_selected">同时更新工序台账（默认）</option><option value="selected_only">仅本批所选工序（台账不变）</option></select></div>
+    <p id="assignScopeHelp" class="help">默认同时更新工序台账；选“仅本批所选工序”时台账不变。保存前请核对范围。</p>
+    <div class="toolbar"><span id="selectionCount">已选 0 道</span><button id="btnAssign" type="button" disabled>保存部门分配</button><button id="btnIsolate" type="button">隔离解析异常卡</button><button id="btnPublish" type="button" disabled>确认本批并分发</button><button id="btnRetryPublish" type="button">重新发布已确认卡</button></div>
+    <div id="publicationStatus" role="status"></div>
+    <div id="receptionStatus" class="help" role="status" aria-live="polite" style="white-space:pre-line;min-height:3em">正在检查报工端、机加排产端接收状态…</div>
+    <p class="help">“已接收”表示任务已进入对应工具；报工仍需有效账号权限，排产中的缺工时或冲突项仍需人工处理。</p>
+    <p class="help">确认前不进入任务目录。有未分配、解析异常或需重新检查的工序时，整批不能分发；缺码、重复码、归属异常须修正原卡，选部门无法解除。</p>
+    <div id="reviewMessage" role="status"></div>
+    </div></details>
+  </section>
+
+  <section class="card" id="lifecycleCard">
+    <details class="fold-panel"><summary class="fold-head"><h2>流程卡撤销</h2><span class="fold-state" id="lifecycleFoldState"></span></summary><div class="fold-body">
+    <p id="lifecycleGate" class="help" role="status" aria-live="polite">正在读取撤销状态</p>
+    <p class="help">输入 SFC 预览卡片，核对后再次输入 SFC 确认。撤销后卡片和历史记录保留，暂不支持恢复；排产、报工请在各模块刷新后核对。</p>
+    <div class="row"><label for="revokeSfc">SFC</label><input id="revokeSfc" type="text" autocomplete="off"><button id="btnRevokePreview" type="button">预览</button></div>
+    <div id="revokePreview" class="summary" hidden></div>
+    <div id="revokeFields" hidden>
+      <div class="row"><label for="revokeConfirmation">确认 SFC</label><input id="revokeConfirmation" type="text" autocomplete="off" aria-describedby="revokeMessage"></div>
+      <div class="row"><label for="revokeReason">撤销原因</label><input id="revokeReason" type="text" aria-describedby="revokeMessage"></div>
+      <div class="row"><label for="revokeActor">操作人</label><input id="revokeActor" type="text" aria-describedby="revokeMessage"><span>用于记录，非登录账号</span></div>
+      <button id="btnRevokeConfirm" type="button" disabled>撤销此卡</button>
+    </div>
+    <div id="revokeMessage" role="status" aria-live="polite"></div>
+    </div></details>
+  </section>
+
+  <section class="card" id="ledgerCard">
+    <details class="fold-panel"><summary class="fold-head"><h2>工序台账</h2><span class="fold-state" id="ledgerFoldState"></span></summary><div class="fold-body">
+    <p class="help">部门只按完整工序代码匹配，不按名称、前缀或委外/检验标志推断。导入 Excel 时，与本地不同的值默认保留本地，文件里没有的行不会删除。</p>
+    <div id="ledgerUploadPanel">
+      <button class="upload-zone" id="ledgerDrop" type="button" disabled aria-describedby="ledgerUploadHelp ledgerQueueStatus">点击选择工序信息台账，或拖拽文件到此处</button>
+      <input id="ledgerInput" type="file" accept=".xlsx,.xlsm,.xltx,.xltm" hidden aria-label="选择工序信息台账">
+      <p class="help" id="ledgerUploadHelp">支持 .xlsx / .xlsm / .xltx / .xltm，每次一份，最多 64 MiB；先预览，确认后才写入台账，不执行宏。</p>
+      <div id="ledgerQueue" class="upload-list"></div>
+      <div class="toolbar"><button id="ledgerClear" type="button" disabled>移除文件</button><button id="ledgerCancel" type="button" hidden disabled>取消上传</button></div>
+      <div id="ledgerQueueStatus" role="status" aria-live="polite">尚未选择文件</div>
+    </div>
+    <details id="ledgerAdvanced"><summary>从本机路径导入</summary>
+      <label class="input-mode"><input id="ledgerPathMode" type="checkbox">改用本机路径导入（会清空已选文件和预览）</label>
+      <div class="row"><label for="ledgerPath">台账路径</label><input id="ledgerPath" type="text" disabled placeholder="本机 Excel 完整路径"></div>
+    </details>
+    <button id="btnPreview" type="button">导入预览</button>
+    <div id="ledgerPreview" hidden></div>
+    <div class="row"><label for="ledgerExportPath">导出到</label><input id="ledgerExportPath" type="text" placeholder="导出 .xlsx 的完整路径"><button id="btnLedgerExport" type="button">导出全部</button></div>
+    <div class="toolbar"><input id="ledgerQuery" type="text" placeholder="搜索工序代码、名称、部门或备注"><button id="btnLedgerRefresh" type="button">查询 / 刷新</button><button id="btnLedgerNew" type="button">新增工序</button><span id="ledgerCount"></span></div>
+    <div class="table-scroll" id="ledgerRows"></div>
+    <fieldset id="ledgerEditor"><legend>新增 / 修改工序</legend>
+      <div class="row"><label for="ledgerCode">工序代码</label><input id="ledgerCode" type="text"><label for="ledgerName">工序名称</label><input id="ledgerName" type="text"></div>
+      <div class="row"><label for="ledgerUnit">默认部门</label><select id="ledgerUnit"><option value="">待补齐</option><option value="JJ">机加车间</option><option value="HGX">修整车间</option><option value="PQ">喷涂车间</option><option value="CG">采购部</option><option value="ZL">质量部</option></select><label for="ledgerNote">备注</label><input id="ledgerNote" type="text"></div>
+      <button id="btnLedgerSave" type="button">保存台账</button><span> 保存后，相关未确认批次需重新检查；已确认的分配不变。</span>
+    </fieldset>
+    <div id="ledgerMessage" role="status"></div>
+    </div></details>
+  </section>
+
+  <section class="card" id="recoveryCard">
+    <details class="fold-panel"><summary class="fold-head"><h2>备份与恢复</h2><span class="fold-state" id="recoveryFoldState">正在读取</span></summary><div class="fold-body">
+    <div id="backupHealth" class="summary" role="status" aria-label="备份与清理状态">正在读取备份状态</div>
+    <p class="help">推荐顺序：先恢复完整备份，再填写从云端找回的原件 Excel 并接管。恢复会替换本机数据，恢复前自动保存一份安全备份；备份缺少共享中较新的卡时不允许恢复。恢复后须先完成接管，才能继续确认、撤销和发布。</p>
+    <div class="row"><label for="registryPackage">备份到</label><input id="registryPackage" type="text" placeholder="新 .db 文件完整路径"><button id="btnRegistryBackup" type="button">立即备份（含原件）</button></div>
+    <div class="row"><label for="registryRestorePackage">备份文件</label><input id="registryRestorePackage" type="text" placeholder="已有 .db 备份完整路径"><button id="btnRegistryRestore" type="button">预览并恢复</button></div>
+    <div class="row"><label for="takeoverOriginals">原件 Excel</label><input id="takeoverOriginals" type="text" placeholder="原件副本完整路径，多份用分号分隔"><button id="btnTakeover" type="button">核对共享数据并接管</button></div>
+    <div class="row"><label for="takeoverUnknownSfcs">缺原件 SFC</label><input id="takeoverUnknownSfcs" type="text" aria-describedby="takeoverUnknownHelp" placeholder="仅填写本次需接回的 SFC，多张用分号分隔"></div>
+    <div class="row"><label for="takeoverReason">缺原件原因</label><input id="takeoverReason" type="text" aria-describedby="takeoverUnknownHelp recoveryMessage" placeholder="已尝试找回原件的情况及人工核对依据"></div>
+    <p id="takeoverUnknownHelp" class="help">程序会自动核对文件与卡片内容，只接回与共享数据一致的卡，不生成报工或计划；没有缺失卡时原件可留空。确实找不到原件和文件指纹时，逐张填写 SFC 并说明原因，预览后再次确认；接回的卡标记为“原件缺失 / 文件指纹未知”，不会重建报工、账号、计划、审计或回执。已有文件指纹的卡不能声明为未知。</p>
+    <pre id="recoveryPreview" class="help" style="white-space:pre-wrap;overflow-wrap:anywhere" role="status"></pre>
+    <div class="row"><label for="attachSfc">补挂 SFC</label><input id="attachSfc" type="text" placeholder="每次一张，逐卡核对"></div>
+    <div class="row"><label for="attachOriginal">原件 Excel</label><input id="attachOriginal" type="text" placeholder="找回的原件副本完整路径"><button id="btnAttachOriginal" type="button">核对并补挂原件</button></div>
+    <div id="recoveryMessage" role="status"></div>
+    </div></details>
+  </section>
+</main>
+<script src="/static/industrial.js?v=ui-20261013"></script>
+<script src="/static/uploads.js?v=ui-20261013"></script>
+<script src="/static/app.js?v=ui-20261013"></script>
+<script src="/static/ledger.js?v=ui-20261013"></script>
+</body>
+</html>

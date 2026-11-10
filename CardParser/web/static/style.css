@@ -1,0 +1,136 @@
+* { box-sizing: border-box; }
+.upload-zone {display:block;width:100%;padding:22px 16px;border:2px dashed var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-primary);font-weight:700;text-align:center;}
+.upload-zone.dragover {border-color:var(--ui-primary);background:var(--ui-paper);}
+.upload-list {display:grid;gap:8px;max-height:300px;overflow:auto;}
+.upload-file {display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-gap);padding:8px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);}
+.upload-name {flex:1;min-width:160px;overflow-wrap:anywhere;}
+.upload-state {color:var(--ui-muted);min-width:90px;}
+.input-mode {display:block;margin:12px 0;}
+#cardQueueStatus,#ledgerQueueStatus {white-space:pre-wrap;overflow-wrap:anywhere;}
+#cardAdvanced,#ledgerAdvanced {margin:16px 0;}
+[hidden] { display: none !important; }
+body { margin: 0; font-family: "Microsoft YaHei", sans-serif;
+       background: #f0f2f5; color: #333; }
+header { background: linear-gradient(135deg, #1e88e5, #1565c0); color: #fff;
+         padding: 24px 32px; }
+header h1 { margin: 0 0 6px; font-size: 26px; }
+header p { margin: 0; opacity: .85; font-size: 14px; }
+main { max-width: 1500px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 20px 24px;
+        margin-bottom: 20px; }
+.card h2 { margin: 0 0 16px; font-size: 18px; color: #1565c0; }
+.card h3 { margin: 18px 0 8px; font-size: 15px; }
+.row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+       flex-wrap: wrap; }
+.row label { width: 80px; flex: none; font-weight: bold; }
+.row input[type=text], .row select { flex: 1; min-width: 220px; padding: 8px 10px;
+       border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+button { padding: 8px 16px; border: 1px solid #ccc; border-radius: 4px;
+         background: #fff; cursor: pointer; font-size: 14px; }
+button:hover { background: #f5f5f5; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+input, select { font: inherit; padding: 7px; border: 1px solid #ccc; border-radius: 4px; }
+input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+.table-scroll { max-height: 340px; overflow: auto; border: 1px solid #ddd; margin: 10px 0; }
+.table-scroll thead th { position: sticky; top: 0; background: #eef4fb; z-index: 1; }
+.wide-table table { min-width: 1150px; }
+.table-scroll td { overflow-wrap: anywhere; min-width: 65px; }
+.help { color: #555; line-height: 1.6; font-size: 14px; }
+.local-message { color: #245b36; padding: 8px 0; }
+fieldset { border: 1px solid #ddd; border-radius: 4px; padding: 14px; }
+pre { white-space: pre-wrap; }
+@media (max-width: 800px) { .card { padding: 16px; } .row input[type=text], .row select { min-width: 160px; } }
+button.primary { background: #1e88e5; border-color: #1e88e5; color: #fff;
+                 font-size: 16px; padding: 10px 28px; margin-top: 16px; }
+button.primary:hover { background: #1565c0; }
+.hint { font-size: 12px; color: #888; margin: -6px 0 12px 90px; }
+.err { color: #c62828; background: #fdecea; border: 1px solid #f5c6cb;
+       border-radius: 4px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+.toolbar { display: flex; align-items: center; gap: 10px; margin: 8px 0;
+           flex-wrap: wrap; }
+.toolbar span { color: #666; font-size: 13px; }
+.cards-list { max-height: 240px; overflow: auto; border: 1px solid #eee;
+              border-radius: 4px; padding: 8px 12px; }
+.cards-list label.file { display: block; padding: 3px 0; }
+.subdirs { font-size: 13px; color: #1e88e5; padding-bottom: 6px;
+           border-bottom: 1px dashed #eee; margin-bottom: 6px; }
+.bar { height: 14px; background: #e3f2fd; border-radius: 7px; overflow: hidden;
+       margin: 12px 0; }
+#barFill { height: 100%; width: 0; background: #1e88e5; transition: width .3s; }
+#phaseText { color: #555; }
+.summary { font-size: 15px; background: #e8f0fe; border-radius: 4px;
+           padding: 10px 14px; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px;
+        margin: 8px 0 4px; }
+th, td { border: 1px solid #e0e0e0; padding: 5px 8px; text-align: left; }
+th { background: #fafafa; }
+tr.machining { background: #e3f2fd; }
+tr.non-machining { background: #fafafa; }
+tr.material { background: #e8f5e9; }
+tr.warn { background: #fff8e1; }
+tr.missing-id td { color: #c62828; font-weight: bold; }
+div.warn { background: #fff8e1; border-left: 4px solid #f9a825; padding: 6px 10px;
+           margin: 4px 0; font-size: 13px; }
+details { border: 1px solid #eee; border-radius: 4px; padding: 8px 12px;
+          margin-bottom: 10px; }
+summary { cursor: pointer; font-weight: bold; }
+.outputs { margin-top: 12px; color: #2e7d32; font-size: 14px; }
+
+/* Industrial baseline adapter; table panels own overflow, forms scroll naturally. */
+header.ui-head {background:var(--ui-header);border-bottom:4px solid var(--ui-primary);padding:20px 32px;}
+main {max-width:1680px;}
+.card {border:1px solid var(--ui-line);border-top:3px solid var(--ui-primary);box-shadow:none;}
+.card h2 {color:var(--ui-ink);font-size:20px;}
+.card h3 {color:var(--ui-ink);}
+button.primary,#btnPublish,#btnAssign {background:var(--ui-primary);border-color:var(--ui-primary);color:#fff;}
+button.primary:hover,#btnPublish:hover,#btnAssign:hover {background:var(--ui-header);}
+.help,.toolbar span {color:var(--ui-muted);}
+.summary {background:var(--ui-paper);border-left:4px solid var(--ui-warning);line-height:1.7;}
+#reviewSummary {font-size:17px;font-weight:600;}
+#selectionCount {font-weight:700;font-size:15px;color:var(--ui-ink);}
+#assignScopeHelp {padding:10px 14px;border:1px solid var(--ui-line);}
+.table-scroll {scrollbar-gutter:stable;max-height:420px;}
+.table-scroll table {margin:0;}
+.table-scroll th {background:#e6edf1;}
+.table-scroll td {vertical-align:top;padding:8px;}
+.wide-table td:nth-child(3),.wide-table td:nth-child(6) {min-width:210px;max-width:340px;}
+.row {gap:12px;}
+.row label {width:90px;}
+.cards-list {background:var(--ui-paper);}
+@media(max-width:800px){header.ui-head{padding:16px}.row input[type=text],.row select{min-width:160px}.toolbar input{width:100%}}
+#backupHealth {white-space:pre-wrap;overflow-wrap:anywhere;min-height:7em;margin-top:12px;}
+/* Collapsible modules (native details); state is not persisted across loads. */
+details.fold-panel {border:0;border-radius:0;padding:0;margin:0}
+.fold-head {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;list-style:none;min-height:40px;margin:-4px -8px;padding:4px 8px;border-radius:var(--ui-radius);font-weight:400}
+.fold-head::-webkit-details-marker {display:none}
+.fold-head::before {content:"";flex:none;width:8px;height:8px;margin:0 2px 0 4px;border-right:2px solid var(--ui-primary);border-bottom:2px solid var(--ui-primary);transform:rotate(-45deg);transition:transform .15s}
+details.fold-panel[open] > .fold-head::before {transform:rotate(45deg) translate(-2px,-2px)}
+.fold-head:hover {background:var(--ui-paper)}
+.fold-head:focus-visible {outline:3px solid var(--ui-primary);outline-offset:2px}
+.card .fold-head h2 {margin:0}
+.fold-state {margin-left:auto;color:var(--ui-muted);font-size:14px;text-align:right;overflow-wrap:anywhere}
+.fold-state:empty {display:none}
+.fold-state > span + span:not(:empty)::before {content:"；"}
+.fold-state .is-warn,.fold-state.is-warn {color:var(--ui-warning);font-weight:700}
+details.fold-panel[open] > .fold-head {margin-bottom:12px}
+.fold-body > :first-child {margin-top:0}
+.operator-bar {display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 0 16px;padding:10px 16px;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
+.operator-bar label {font-weight:700}
+.operator-bar input {width:200px;max-width:100%}
+.operator-bar span {color:var(--ui-muted);font-size:13px}
+@media (prefers-reduced-motion:reduce){.fold-head::before{transition:none}}
+@media(max-width:800px){.fold-state{margin-left:22px;text-align:left;flex-basis:100%}}
+/* Batch card listing and the separated destructive batch action. */
+.toolbar .toolbar-end {margin-left:auto;color:var(--ui-danger);border-color:var(--ui-danger)}
+.toolbar .toolbar-end:disabled {color:var(--ui-muted);border-color:var(--ui-line)}
+details.batch-cards {margin:4px 0 12px;padding:8px 12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
+details.batch-cards > summary {font-weight:700;color:var(--ui-ink)}
+#batchCardCount {font-weight:400;color:var(--ui-muted);margin-left:4px}
+#batchCardRows {max-height:300px}
+#batchCardRows:empty {display:none}
+#batchCardRows td:nth-child(6),#batchCardRows td:nth-child(7) {text-align:right;font-variant-numeric:tabular-nums}
+#batchCardRows table {min-width:1180px}
+#batchCardRows td:nth-child(1),#batchCardRows td:nth-child(3),#batchCardRows td:nth-child(4) {white-space:nowrap}
+#batchCardRows td:nth-child(2) {min-width:180px}
+#batchCardRows td:nth-child(9) {min-width:240px}

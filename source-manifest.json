@@ -1,0 +1,957 @@
+[
+  {
+    "path": "CardParser/association.py",
+    "sha256": "4A808747112687FD277E817DB9949B6F47365FD8F0FBFFAED8418DD3E77E7D0D",
+    "bytes": 4565
+  },
+  {
+    "path": "CardParser/backup.py",
+    "sha256": "9C5AE4A543AB6EC405EBD9F1C9DC15AFF5A0B0DA619F34E373A2C81A330C49D9",
+    "bytes": 45732
+  },
+  {
+    "path": "CardParser/catalog_exchange.py",
+    "sha256": "C7202AD7939ED476584246313E71EFAD665200243324F82A3D4C1979748828B9",
+    "bytes": 2835
+  },
+  {
+    "path": "CardParser/cleaning.py",
+    "sha256": "71898F83A45615118E447B01B941FD9ACE78352A6AFBAF5F99FE78BE29662115",
+    "bytes": 4559
+  },
+  {
+    "path": "CardParser/db.py",
+    "sha256": "CD91A530CE20813E95E3F1F9566809B2ADF632CA87B590B9C8B78D5E4F4ED7C2",
+    "bytes": 1026
+  },
+  {
+    "path": "CardParser/drafts.py",
+    "sha256": "373AEC63BFF0D200376BC3FF1B974DBB4DA1BE4E75B2CEE22B775A4E05213F41",
+    "bytes": 17742
+  },
+  {
+    "path": "CardParser/errors.py",
+    "sha256": "24E0DBFD6C28E4FBB37F25878F4885344B773B5158323CAC5094B8B7B026DBA7",
+    "bytes": 3845
+  },
+  {
+    "path": "CardParser/exchange_v1.py",
+    "sha256": "C2CAB9C85CB0E65C71553993C5C99E5E3C5D10876DEF941F7605851DB8F6B0DC",
+    "bytes": 13882
+  },
+  {
+    "path": "CardParser/identity.py",
+    "sha256": "0A2E4F06D1E989F66D1499EBD9922348F2ED2A20591B27332BA304435CA5B5E7",
+    "bytes": 10678
+  },
+  {
+    "path": "CardParser/launch.py",
+    "sha256": "F68A4806E1F6267753A417ECC670CA1AE76382EC08681C91BF07558871501D6F",
+    "bytes": 4840
+  },
+  {
+    "path": "CardParser/ledger.py",
+    "sha256": "E0BE964173D0FF9B766E1D385C66936A5F3A68A1ED64CD97082F5F5F5F5DAD54",
+    "bytes": 13047
+  },
+  {
+    "path": "CardParser/matching.py",
+    "sha256": "8A45EACE8780358602FCD0DFDBE18093A40CE9B458D9DE8312E9D6BB1B3586B1",
+    "bytes": 7422
+  },
+  {
+    "path": "CardParser/parser.py",
+    "sha256": "C2533946A4EC3F332B423C85C71A15F1D2C29F167A9F20E905115DC52831D43E",
+    "bytes": 9126
+  },
+  {
+    "path": "CardParser/pipeline.py",
+    "sha256": "AD70FC15D120050E09DA43089A8D6C66CEA89EEECACFA6B5AB0CF2ECF7598C54",
+    "bytes": 16431
+  },
+  {
+    "path": "CardParser/protocol_time.py",
+    "sha256": "F8F70E73109A54DFCFCCAA92711ACAE1C4D20325E702FC8AA5AA9B5D4729C2C8",
+    "bytes": 1108
+  },
+  {
+    "path": "CardParser/publication.py",
+    "sha256": "AA4218C20F4A7D15D2591343B8FFD0BFB551D8F7B982B2EC5FF7EAC427E69129",
+    "bytes": 24718
+  },
+  {
+    "path": "CardParser/qr_extract.py",
+    "sha256": "70BCD45F3F782F8F5122BF1B5DACBBBF66563731B697C45EB75802310CACF59E",
+    "bytes": 10059
+  },
+  {
+    "path": "CardParser/recovery.py",
+    "sha256": "5B2DD187D53AD35C4C302199531E5EB1AEC1185C0C9A69F97BEDBA61FA5825F8",
+    "bytes": 11876
+  },
+  {
+    "path": "CardParser/registry.py",
+    "sha256": "B3C70F9B9EAF6F472401D9CB1595D208025BA623A0BE448683E57178FC970C71",
+    "bytes": 46645
+  },
+  {
+    "path": "CardParser/report.py",
+    "sha256": "945430F4DE3EFCC1781D95C016E6DEB3EEB7CBB6467967A1263805FB8797B4CF",
+    "bytes": 5628
+  },
+  {
+    "path": "CardParser/requirements.txt",
+    "sha256": "EE9CFC5E6DC394643DD79F5327773D722E36D97696C1F9E9C4AC791D457A3AF9",
+    "bytes": 447
+  },
+  {
+    "path": "CardParser/retention.py",
+    "sha256": "9EAD2D1BFDE090F8564340ED564E751A332D3A6FB30E6D75C1DAC7C4D6B3EF76",
+    "bytes": 7419
+  },
+  {
+    "path": "CardParser/run.py",
+    "sha256": "F242B564B9A23A01AD2A3160AFEC663064A61D4AFA28123953C467B2D133E3B0",
+    "bytes": 7550
+  },
+  {
+    "path": "CardParser/runtime_config.py",
+    "sha256": "4368E89105C65F3583BD1629CFCB422DCD015260D9E730440C594A9E76ACAC97",
+    "bytes": 9030
+  },
+  {
+    "path": "CardParser/start.bat",
+    "sha256": "C452086C6151717D061168DFD4C8AB760542234F52ADC035F21FD4C9A4BD7A78",
+    "bytes": 461
+  },
+  {
+    "path": "CardParser/task_receive_core.py",
+    "sha256": "3920E7124F621C277702739D09D065DFC8D5E30B7C3FF34106F79CE64F8FE692",
+    "bytes": 8439
+  },
+  {
+    "path": "CardParser/uploads.py",
+    "sha256": "56C8DA9C1A1973602BA779F0591AF5CD148C2E7E2AA21FFCB51CD3EF076F6652",
+    "bytes": 21432
+  },
+  {
+    "path": "CardParser/web\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "CardParser/web\\server.py",
+    "sha256": "0D65DD35697141065501B684CC26B2F9F0A0F5B561E94C5C55CB89CBF38136A3",
+    "bytes": 31398
+  },
+  {
+    "path": "CardParser/web\\static\\app.js",
+    "sha256": "4389391305761FDE82C29FC5A3048EC6DDCC9BB7A1A99EB5507B5FDAFD9C501D",
+    "bytes": 20856
+  },
+  {
+    "path": "CardParser/web\\static\\index.html",
+    "sha256": "CF4B7B3F68CBC2CF12A2A5C09D59A418CCFC8016E233E00E77F63F69089469CA",
+    "bytes": 16130
+  },
+  {
+    "path": "CardParser/web\\static\\industrial.css",
+    "sha256": "A0190CD82C5D63450F17B51F30FC4637D4DAA25EE0B69ECFECE265230169F771",
+    "bytes": 3228
+  },
+  {
+    "path": "CardParser/web\\static\\industrial.js",
+    "sha256": "F4F3EA30EFA2352A96EA0E232ED51E9732D4A754C65469A63FDFC5E50C7F6AB0",
+    "bytes": 5614
+  },
+  {
+    "path": "CardParser/web\\static\\ledger.js",
+    "sha256": "C90B8F311F6B74D19FB72D9C7B3E8D6F3668B10BF94DA8E9BCC2AC3DC2384F0B",
+    "bytes": 33716
+  },
+  {
+    "path": "CardParser/web\\static\\style.css",
+    "sha256": "0E67878DF831D2AC52809ECFDEEAB52F058244D5B5019150F7501E487E5F66B1",
+    "bytes": 8983
+  },
+  {
+    "path": "CardParser/web\\static\\uploads.js",
+    "sha256": "6C48C23275A06498DFF9A6692A5E0137D691C589309E4DE91CF7AB0F71847841",
+    "bytes": 9404
+  },
+  {
+    "path": "PlanningPanel/launch.py",
+    "sha256": "F68A4806E1F6267753A417ECC670CA1AE76382EC08681C91BF07558871501D6F",
+    "bytes": 4840
+  },
+  {
+    "path": "PlanningPanel/requirements.txt",
+    "sha256": "1F8488CE9AD890C8EE68159E96AF8919A1C84F1F7DCB23A530C61C66CC52E721",
+    "bytes": 93
+  },
+  {
+    "path": "PlanningPanel/start.bat",
+    "sha256": "F50C9874465B29CD3B285B2ECB97ECA60A7A3954D1FDC34EED7F10D46B85200D",
+    "bytes": 464
+  },
+  {
+    "path": "PlanningPanel/start.sh",
+    "sha256": "8219A63DB856BA043721DE5199A2CC424FCB6CC78318931E0E72F081925F250D",
+    "bytes": 156
+  },
+  {
+    "path": "PlanningPanel/upgrade_catalog_baseline.py",
+    "sha256": "99D9494A88CFCF4775842C3133D9B042BEB8B82FA1066C389B2114918621DC23",
+    "bytes": 4346
+  },
+  {
+    "path": "PlanningPanel/upgrade_coverage.py",
+    "sha256": "577C68E94042961B72F1DBB31D72E04D075BCAD617D35AF80223873F1678AAE9",
+    "bytes": 3082
+  },
+  {
+    "path": "PlanningPanel/backend\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "PlanningPanel/backend\\access_boundary.py",
+    "sha256": "0B277718210D2298DF9E49BE44A74C2E8B31844F94DD417548E08A00E9F9C8BF",
+    "bytes": 4979
+  },
+  {
+    "path": "PlanningPanel/backend\\calendar_contract.py",
+    "sha256": "FC4C5B9F8E5D23609BC50B4F0AD07ED36C1CC9F5A178CD3E411BA877E43CFA4F",
+    "bytes": 1838
+  },
+  {
+    "path": "PlanningPanel/backend\\capacity_contract.py",
+    "sha256": "DA414EB0297DC50EE66C388E8AB45701E6C9E9F0CB090E43BF79293A4D4242B9",
+    "bytes": 3262
+  },
+  {
+    "path": "PlanningPanel/backend\\database.py",
+    "sha256": "37C687DE89A15E68AF0CC69C34E6C3B8D4968ACAEDEBB069C5EC216071432ED3",
+    "bytes": 8064
+  },
+  {
+    "path": "PlanningPanel/backend\\exchange_v1.py",
+    "sha256": "D5524AA7A2AD24442BDB8D1BD5C7627DB464B738FC94389A093238EC2F9175AC",
+    "bytes": 13644
+  },
+  {
+    "path": "PlanningPanel/backend\\exchange_v2.py",
+    "sha256": "188C33E7DEC081802042006827E4405438CF054B73CB028454A7D4990C86AC23",
+    "bytes": 3077
+  },
+  {
+    "path": "PlanningPanel/backend\\first_article_contract.py",
+    "sha256": "1B8C1A16EB23B0E322B57D55E219C4A3098942991BEAB0D8A8CE8455D3DE2AB8",
+    "bytes": 4542
+  },
+  {
+    "path": "PlanningPanel/backend\\main.py",
+    "sha256": "E54BA7BFA19EA3102F26AB17471680274CCFE3935B008BC0D5D1D43D464D39AF",
+    "bytes": 5216
+  },
+  {
+    "path": "PlanningPanel/backend\\maintenance.py",
+    "sha256": "967854FF2E0DED4B88762AE6150DD193BEC51535B52CF2F871DF6FC1C1BEAE2B",
+    "bytes": 3646
+  },
+  {
+    "path": "PlanningPanel/backend\\protocol_time.py",
+    "sha256": "591889DE920288DAF6B1325FF387CE68D91E766BE5D944A8AC7841C9A44F90CF",
+    "bytes": 1096
+  },
+  {
+    "path": "PlanningPanel/backend\\runtime_config.py",
+    "sha256": "F2FD61816B46FF26BE4096CB0ED1A946DB4F9CDB763C8E560814CA98AD01552C",
+    "bytes": 6911
+  },
+  {
+    "path": "PlanningPanel/backend\\schemas.py",
+    "sha256": "034D67BFF6136106B379B5007BC99ED243107438032441FA3CEDE9D890CDA467",
+    "bytes": 5707
+  },
+  {
+    "path": "PlanningPanel/backend\\task_receive_core.py",
+    "sha256": "3920E7124F621C277702739D09D065DFC8D5E30B7C3FF34106F79CE64F8FE692",
+    "bytes": 8439
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\backup.py",
+    "sha256": "539D1DF1FAB0B1D85FF80C80CC866435E924B0493418B23653964C1E2AE1A0B4",
+    "bytes": 3916
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\machines.py",
+    "sha256": "919BF2A4CD6179994AAD1BC6256B0E4BA325C5EE5EE95C054D358698F5487C63",
+    "bytes": 462
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\restdays.py",
+    "sha256": "5683C772122A786D9A72FEC67EE498D2D67C28578B1EB3D082940F440D113E52",
+    "bytes": 3095
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\tasks.py",
+    "sha256": "EE881766499994535F6729448214B608285580B2B8092DA2B4307E5024ADF4AD",
+    "bytes": 31230
+  },
+  {
+    "path": "PlanningPanel/backend\\routers\\workhours.py",
+    "sha256": "C5D3E14F76C244DAA673E2E683733D51EA9C1B34389327019108E6B68E135DF3",
+    "bytes": 5646
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\automatic_tasks.py",
+    "sha256": "5A7442692B609D6D7D85B4A6DB27AC350CC43D0E4A1BA99EACA9AB808EC7DEEC",
+    "bytes": 2785
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\backup_service.py",
+    "sha256": "5555E11306AEBD6AB68F5DFAD8E23AF4F4BF72FA06488863631152C0911C3772",
+    "bytes": 16142
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\card_import.py",
+    "sha256": "370912642DD05EC82D2F241D3797C7D43B01776176C478CCA1FA995630B94836",
+    "bytes": 28406
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\catalog_baseline_migration.py",
+    "sha256": "A1364EC750A1A1AED4F7A5F670770F219C3A551236DFABA1725F53D7162C1FDA",
+    "bytes": 19437
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\coverage_migration.py",
+    "sha256": "3BE285F9FCB8B792BDB72B0C3B4383DFC47A466571D2C31526A4CB296D15A157",
+    "bytes": 5560
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\hours_import_service.py",
+    "sha256": "5332A018D16553E5A6F362E43166E70865AF9FFD636338205B79F21E1DC44F33",
+    "bytes": 22879
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\importer.py",
+    "sha256": "CD35142904DACCD046E7B5C136DC2BF58FAE12AAF9EC2B95BA632FD2335DD5BC",
+    "bytes": 6159
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\jj_actuals.py",
+    "sha256": "B8CDE0CA812E0B91890D750625A4794B77DE0C4972201B71931283C93DA993A8",
+    "bytes": 5147
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\jj_exchange_rows.py",
+    "sha256": "4F733BF4EDF4E540B7B31E7E7360EEDAE52930B033C0F6C778A2657E5F03C784",
+    "bytes": 5228
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\jj_package_reader.py",
+    "sha256": "194C8473BF4A47B2A5901241A88D6130F0A5BA91DDC6B10341A7E7B7763406F8",
+    "bytes": 7657
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\ledger_changes.py",
+    "sha256": "319E843EB19B4980EF9F0B22A76B22EA1C00FB752C3017C6BF9DAC49B20BE326",
+    "bytes": 2213
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\ledger_export.py",
+    "sha256": "FB35264EE20984722EEAAE1D1C6D40DE345119B7A35B82A5F85932F0008FBA3A",
+    "bytes": 4254
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\ledger_mirror.py",
+    "sha256": "9EB599AE5ED15D456F49D08D1E987B4201FB0FD80302D58D0955809486C9AF4C",
+    "bytes": 10531
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\migrations.py",
+    "sha256": "F13F0053220892FC662D3C95D4683819CB1C12B2A0E9FEA76655BC9F7F4D8B05",
+    "bytes": 49865
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\mirror_store.py",
+    "sha256": "A6B4A9D52E92044CE9DAB834ECE8EE13E72CA4E0E92F9957FF0D6523B55F05C3",
+    "bytes": 3842
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\plan_publication.py",
+    "sha256": "566D38EFCA08EDBC50AF89A2718577678916FC2BD25D8FB45426A975BD47DD81",
+    "bytes": 39480
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\plan_recovery.py",
+    "sha256": "9A61ABCB723069FCE8127D9D111DB5E6C1DAE23ABCD28C8F606A37266F9C127B",
+    "bytes": 30476
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\plan_state.py",
+    "sha256": "C5C300DB7F53E09161785097F36C14D971F18914F35D81D12DB29D00104F6497",
+    "bytes": 25875
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\plan_validation.py",
+    "sha256": "64B3615DEE5267614C86220BB9EEB59CBF334B13F72B7D44C1CE33C6D52436B5",
+    "bytes": 4772
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\retention.py",
+    "sha256": "14225D0F0E8CAA35DC27E49A255081AC29E7EA269214D17BF50F64533F43DA9A",
+    "bytes": 7577
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\scheduling.py",
+    "sha256": "6FEC6ED77C94259FA3A5C0AB1CBE540A342550B6B5215BD16B08FE3997AF779B",
+    "bytes": 17830
+  },
+  {
+    "path": "PlanningPanel/backend\\services\\workhours_service.py",
+    "sha256": "0DF4C39881D855D91D882C69150FC61AEEF7AED1BA4165ED486004056F1A9B38",
+    "bytes": 8555
+  },
+  {
+    "path": "PlanningPanel/backend\\utils\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "PlanningPanel/backend\\utils\\excel_utils.py",
+    "sha256": "16892B56C5FBE2C67E3A70C3A0FBF053CB2593FB6170F298721C22128C87B002",
+    "bytes": 4721
+  },
+  {
+    "path": "PlanningPanel/backend\\utils\\normalize.py",
+    "sha256": "E47918D7F288A0C8823D451D962043385BC8CCC57362EEE266B625FAB123A3E9",
+    "bytes": 2334
+  },
+  {
+    "path": "PlanningPanel/frontend\\index.html",
+    "sha256": "B9C90F39BDC58A5A426D9447B947008A61DEA754975D0EC1290D959E353F21B5",
+    "bytes": 26527
+  },
+  {
+    "path": "PlanningPanel/frontend\\workhours.html",
+    "sha256": "648876C30A35F409C60C6B5D6FC0C4D228B7B4832CEF502B68AA6362E1D0C08F",
+    "bytes": 7175
+  },
+  {
+    "path": "PlanningPanel/frontend\\css\\industrial.css",
+    "sha256": "A0190CD82C5D63450F17B51F30FC4637D4DAA25EE0B69ECFECE265230169F771",
+    "bytes": 3228
+  },
+  {
+    "path": "PlanningPanel/frontend\\css\\industrial.js",
+    "sha256": "F4F3EA30EFA2352A96EA0E232ED51E9732D4A754C65469A63FDFC5E50C7F6AB0",
+    "bytes": 5614
+  },
+  {
+    "path": "PlanningPanel/frontend\\css\\style.css",
+    "sha256": "5752C72730F9E1C596757227F8EC5AF53BB236FB8F9B97BC4C8138A44A004A8B",
+    "bytes": 33506
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\api.js",
+    "sha256": "78E6749D18E14E5A8CAFF87467B0E8EB29C0381B3016170480D9A33973F69470",
+    "bytes": 2551
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\gantt.js",
+    "sha256": "78B40146EB093D063D7C6EDBEF580C12978321784B94B262BE6AF9A698B71C8E",
+    "bytes": 36625
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\index.js",
+    "sha256": "E8E9F1DC871A627A2E3EA47EFB2F4A82C816BF26265C03879886F26CFB92F360",
+    "bytes": 107816
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\plan-management.js",
+    "sha256": "481CF8FC4E45EA0D354592C803C5ADDC9AE9D0130CB20B0F54BDC7D80BCBD958",
+    "bytes": 13482
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\plan-recovery.js",
+    "sha256": "E711482F2CA5AECBCB3B0CFA4D5CE28260C2BFC4FAB21D0F0F999E429D8FD13B",
+    "bytes": 10365
+  },
+  {
+    "path": "PlanningPanel/frontend\\js\\workhours.js",
+    "sha256": "005958EC47F5BD64BC4E460711EF3F4624D733DAF192AD604A909074EFEB0BC1",
+    "bytes": 23259
+  },
+  {
+    "path": "ReportPanel/conftest.py",
+    "sha256": "A387EF0E4C2604A192F323F7A0EE3EADDDB595F8AB6D7A7F7A29B03B4F978CA4",
+    "bytes": 105
+  },
+  {
+    "path": "ReportPanel/launch.py",
+    "sha256": "F68A4806E1F6267753A417ECC670CA1AE76382EC08681C91BF07558871501D6F",
+    "bytes": 4840
+  },
+  {
+    "path": "ReportPanel/pytest.ini",
+    "sha256": "67448B869B4FD92B521886E916B87846C3BA829783A32FF0616380F1CB7C7C7F",
+    "bytes": 174
+  },
+  {
+    "path": "ReportPanel/requirements-dev.txt",
+    "sha256": "B2282414A7D4B77CE8E63BDBEFA229F7E26A610C8C8ECAE5E79B6DE732621595",
+    "bytes": 28
+  },
+  {
+    "path": "ReportPanel/requirements.txt",
+    "sha256": "011B43BE3143C9E97DCB3A7BA5D393DB66E4F55B8B6CFCF85444E60160176702",
+    "bytes": 50
+  },
+  {
+    "path": "ReportPanel/start.bat",
+    "sha256": "21D11AAC68A93DBC4CFA539CDB7790AB2CEC0CFE1BDB3F22F5E8805D9E445F38",
+    "bytes": 462
+  },
+  {
+    "path": "ReportPanel/upgrade_catalog_baseline.py",
+    "sha256": "99D9494A88CFCF4775842C3133D9B042BEB8B82FA1066C389B2114918621DC23",
+    "bytes": 4346
+  },
+  {
+    "path": "ReportPanel/upgrade_coverage.py",
+    "sha256": "FFAACE1EEAC1A28284FBC312BB9CE7814083556F33E253D377D77E17B9995BD3",
+    "bytes": 3084
+  },
+  {
+    "path": "ReportPanel/backend\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "ReportPanel/backend\\access_boundary.py",
+    "sha256": "EB4928F981310FD34C84D81E304A870D0C5A97E6B8582658B7090126B550FE41",
+    "bytes": 5789
+  },
+  {
+    "path": "ReportPanel/backend\\auth.py",
+    "sha256": "8A78AC9D0064F674B6B3F73533CD928E0C1BD953145040205F449B092E67704D",
+    "bytes": 16881
+  },
+  {
+    "path": "ReportPanel/backend\\database.py",
+    "sha256": "3BC5F6ABE9ABFC1DDB98BD31EFD52619941B0E27491E9A617DE15F9EF254B669",
+    "bytes": 25739
+  },
+  {
+    "path": "ReportPanel/backend\\exchange_v1.py",
+    "sha256": "D5524AA7A2AD24442BDB8D1BD5C7627DB464B738FC94389A093238EC2F9175AC",
+    "bytes": 13644
+  },
+  {
+    "path": "ReportPanel/backend\\exchange_v2.py",
+    "sha256": "188C33E7DEC081802042006827E4405438CF054B73CB028454A7D4990C86AC23",
+    "bytes": 3077
+  },
+  {
+    "path": "ReportPanel/backend\\main.py",
+    "sha256": "F4465736809CB8A58974DEF281057B099027B41834E67517FA3D633D83F37A06",
+    "bytes": 3228
+  },
+  {
+    "path": "ReportPanel/backend\\maintenance.py",
+    "sha256": "967854FF2E0DED4B88762AE6150DD193BEC51535B52CF2F871DF6FC1C1BEAE2B",
+    "bytes": 3646
+  },
+  {
+    "path": "ReportPanel/backend\\protocol_time.py",
+    "sha256": "591889DE920288DAF6B1325FF387CE68D91E766BE5D944A8AC7841C9A44F90CF",
+    "bytes": 1096
+  },
+  {
+    "path": "ReportPanel/backend\\runtime_config.py",
+    "sha256": "D2DCC246E7FC07690C0617E0893FFDC29EB003D4DBE5852698A7ACF0CBA0F5F3",
+    "bytes": 5130
+  },
+  {
+    "path": "ReportPanel/backend\\task_receive_core.py",
+    "sha256": "3920E7124F621C277702739D09D065DFC8D5E30B7C3FF34106F79CE64F8FE692",
+    "bytes": 8439
+  },
+  {
+    "path": "ReportPanel/backend\\utils.py",
+    "sha256": "1292A24B14C7F01CDA3DC54A4FEBA93C308557D404C01CB618E926A5CBFAFBBB",
+    "bytes": 397
+  },
+  {
+    "path": "ReportPanel/backend\\routers\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "ReportPanel/backend\\routers\\admin_routes.py",
+    "sha256": "F7008310F4E81D3F1254EE602D4540EA92761341E197158B72506D9F220A32C5",
+    "bytes": 12497
+  },
+  {
+    "path": "ReportPanel/backend\\routers\\auth_routes.py",
+    "sha256": "C52D814126B19A1EA2F075C8E2755F5EEA0C541EB87E2B71F78DAEDFAD2EE07B",
+    "bytes": 4051
+  },
+  {
+    "path": "ReportPanel/backend\\routers\\scan_routes.py",
+    "sha256": "0B3D3A1BAF2537A1CAA7260FDFA8E69AFE16E71C4F67EBAA9A9AFC13A9B2B9C4",
+    "bytes": 6873
+  },
+  {
+    "path": "ReportPanel/backend\\services\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "ReportPanel/backend\\services\\admin.py",
+    "sha256": "97B8AB6233C1CAD3CC567CA014D06926E71184C154C48944B35790CCC3F675E8",
+    "bytes": 18860
+  },
+  {
+    "path": "ReportPanel/backend\\services\\automatic_tasks.py",
+    "sha256": "6EA67BBE6342D501BBA11878425F55E7E473040050381784754A06706A678F7F",
+    "bytes": 2385
+  },
+  {
+    "path": "ReportPanel/backend\\services\\backup.py",
+    "sha256": "0F670E5EAAC22E24B60DBDC0EB4B0A6E0F4C8E6A9C9DE02A928B683155D737E2",
+    "bytes": 8808
+  },
+  {
+    "path": "ReportPanel/backend\\services\\catalog_baseline_migration.py",
+    "sha256": "0D4074371ED6EC3ADC1259F842D6C10F8D99946BFDE4F1F26C4FC48C656E9307",
+    "bytes": 21407
+  },
+  {
+    "path": "ReportPanel/backend\\services\\corrections.py",
+    "sha256": "31CBD437EE9F8B43905A455095BE5B1B494124DB75C4D5BDB076AD079B66FE40",
+    "bytes": 13485
+  },
+  {
+    "path": "ReportPanel/backend\\services\\coverage_migration.py",
+    "sha256": "848A6AE07476F3C366CAFD0200F5D45EE3620AA05EACDCF3F3DB620BA7885F27",
+    "bytes": 15362
+  },
+  {
+    "path": "ReportPanel/backend\\services\\coverage.py",
+    "sha256": "FF19074B1D8FE9AEF3EB68FE8024F5B959B1F37FBA0A3D788AB1E7CF1C33BA97",
+    "bytes": 2210
+  },
+  {
+    "path": "ReportPanel/backend\\services\\first_article_exchange.py",
+    "sha256": "D9E21E82832351100B13FBE48D8CC719B520B0100A24D37FB8771F2FEB7A9242",
+    "bytes": 7454
+  },
+  {
+    "path": "ReportPanel/backend\\services\\first_article.py",
+    "sha256": "937B5294E06670E0806BB3244F30FDC33282C09795D02B92F68A27125212C1D6",
+    "bytes": 12151
+  },
+  {
+    "path": "ReportPanel/backend\\services\\mapping.py",
+    "sha256": "A3F2BBB966D7D133202C6EC6C990302323B9292859FA08D6DD33F2E6DE633CB1",
+    "bytes": 12213
+  },
+  {
+    "path": "ReportPanel/backend\\services\\publication.py",
+    "sha256": "62C1BCAF59130A182FEF44C91DE18103E219F2781C2B6717102B1E4F8729BD70",
+    "bytes": 28146
+  },
+  {
+    "path": "ReportPanel/backend\\services\\reporting.py",
+    "sha256": "EB2007D3C554D6100ECD4737233588BF4A5C87F6D8995F1CCE6AC22047391D4B",
+    "bytes": 39066
+  },
+  {
+    "path": "ReportPanel/backend\\services\\restore.py",
+    "sha256": "236FD3080411A491B6069402630ED0A1083E41C42D1047CBA3E8E9AE66F6E809",
+    "bytes": 35007
+  },
+  {
+    "path": "ReportPanel/backend\\services\\retention.py",
+    "sha256": "14225D0F0E8CAA35DC27E49A255081AC29E7EA269214D17BF50F64533F43DA9A",
+    "bytes": 7577
+  },
+  {
+    "path": "ReportPanel/backend\\services\\sync.py",
+    "sha256": "99504AEE8121F1BCEFA9779B9D9A9057D8EBDBA2FF749FD14883886373BD5780",
+    "bytes": 1230
+  },
+  {
+    "path": "ReportPanel/backend\\services\\task_catalog.py",
+    "sha256": "C80FA37467123ABD77F46217C7BD12956AC8548BC177C8CDB36B9C4C11D4ABD1",
+    "bytes": 23805
+  },
+  {
+    "path": "ReportPanel/frontend\\index.html",
+    "sha256": "2FE95657149DAE57F646BF93CD401D689964267769734912199D642DF3382D3A",
+    "bytes": 17924
+  },
+  {
+    "path": "ReportPanel/frontend\\css\\industrial.css",
+    "sha256": "A0190CD82C5D63450F17B51F30FC4637D4DAA25EE0B69ECFECE265230169F771",
+    "bytes": 3228
+  },
+  {
+    "path": "ReportPanel/frontend\\css\\industrial.js",
+    "sha256": "F4F3EA30EFA2352A96EA0E232ED51E9732D4A754C65469A63FDFC5E50C7F6AB0",
+    "bytes": 5614
+  },
+  {
+    "path": "ReportPanel/frontend\\css\\style.css",
+    "sha256": "BFF3A6D39A96D94B4C786D58C4FB0880520446250F2DD1A109918EFA7FCB2C76",
+    "bytes": 24422
+  },
+  {
+    "path": "ReportPanel/frontend\\js\\api.js",
+    "sha256": "71C8A8C5CE030D7DE8422757518E0AD3C2D759B1A3AD1B0FD761C0CA9A4071C6",
+    "bytes": 7572
+  },
+  {
+    "path": "ReportPanel/frontend\\js\\app.js",
+    "sha256": "DB9F5108E83DFC6ACE416B414C28403628A42F305ECC4C41D86EE166D7BBA0D9",
+    "bytes": 59204
+  },
+  {
+    "path": "ReportPanel/frontend\\js\\settings.js",
+    "sha256": "2506246649BFAC0CD9D29F2315B42E1FCA54F83EE13638F01542DBF2C046E179",
+    "bytes": 43176
+  },
+  {
+    "path": "Dashboard/launch.py",
+    "sha256": "F68A4806E1F6267753A417ECC670CA1AE76382EC08681C91BF07558871501D6F",
+    "bytes": 4840
+  },
+  {
+    "path": "Dashboard/requirements.txt",
+    "sha256": "74AD1409669F8BEE808AFEA1761C2D265FFA38AC5592E073439F761A62FE590E",
+    "bytes": 364
+  },
+  {
+    "path": "Dashboard/start.bat",
+    "sha256": "409A8108FEBFF0BE52C3AFD859DCC692127C5627E89114885DFD0C56D1918A83",
+    "bytes": 460
+  },
+  {
+    "path": "Dashboard/start.sh",
+    "sha256": "8219A63DB856BA043721DE5199A2CC424FCB6CC78318931E0E72F081925F250D",
+    "bytes": 156
+  },
+  {
+    "path": "Dashboard/backend\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "Dashboard/backend\\access_boundary.py",
+    "sha256": "F56F8A540656011A46B05034CD952C1DAA0403E06A5B2749F694B42FED3F567B",
+    "bytes": 4506
+  },
+  {
+    "path": "Dashboard/backend\\auto_collect.py",
+    "sha256": "EEA533949FDD37812E6DE40E43880964C075B6FA1841C9775EA3DF0193F1AA4C",
+    "bytes": 5106
+  },
+  {
+    "path": "Dashboard/backend\\calendar_contract.py",
+    "sha256": "7AE9BEA777CD6C4B0E5432394B4F458B3B9166D76DD6E589BDEBD11A6611BE0D",
+    "bytes": 1607
+  },
+  {
+    "path": "Dashboard/backend\\capacity_contract.py",
+    "sha256": "DA414EB0297DC50EE66C388E8AB45701E6C9E9F0CB090E43BF79293A4D4242B9",
+    "bytes": 3262
+  },
+  {
+    "path": "Dashboard/backend\\catalog_data.py",
+    "sha256": "B7976BA9A9D5370DFDCC4315BBF8F476A6E84011CE01CF4B727CC18D8C8B70C0",
+    "bytes": 13600
+  },
+  {
+    "path": "Dashboard/backend\\control_recovery.py",
+    "sha256": "6CB716A608CAF6AA9989662102F398206020A66B1D8303A6942887B5EE70258A",
+    "bytes": 11388
+  },
+  {
+    "path": "Dashboard/backend\\control_store.py",
+    "sha256": "38DF7AA0F3726FADE0FE4F2D06145182194CF5A1A58E31CD6A95FFE7DCCA24B4",
+    "bytes": 5855
+  },
+  {
+    "path": "Dashboard/backend\\daily_report.py",
+    "sha256": "618052C14495AACA59BE1DCFFE20BF0C9247BA4C890A3E22DB43253BDD94D210",
+    "bytes": 5752
+  },
+  {
+    "path": "Dashboard/backend\\database.py",
+    "sha256": "921FCB77FDF2E654C2EB5DB0348CBC9BA5ABACFEF1670E93330D3079EFE1B499",
+    "bytes": 10692
+  },
+  {
+    "path": "Dashboard/backend\\exchange_plan_validation.py",
+    "sha256": "A250130214DB27E0FC893B271360EF9A5C2D97237B57480173857C6F8544D213",
+    "bytes": 4552
+  },
+  {
+    "path": "Dashboard/backend\\exchange_rows.py",
+    "sha256": "8EB3B7D386CE6EEA33DCF65F2215122F4CB02F3622DADCFDFBDD0796ED628446",
+    "bytes": 5025
+  },
+  {
+    "path": "Dashboard/backend\\exchange_v1.py",
+    "sha256": "D5524AA7A2AD24442BDB8D1BD5C7627DB464B738FC94389A093238EC2F9175AC",
+    "bytes": 13644
+  },
+  {
+    "path": "Dashboard/backend\\exchange_v2.py",
+    "sha256": "188C33E7DEC081802042006827E4405438CF054B73CB028454A7D4990C86AC23",
+    "bytes": 3077
+  },
+  {
+    "path": "Dashboard/backend\\first_article_contract.py",
+    "sha256": "5443C0916C755A4CF88AC80839632D69DAB19067396F86F18459182434C672BC",
+    "bytes": 4320
+  },
+  {
+    "path": "Dashboard/backend\\machine_plan.py",
+    "sha256": "8AC5E173291CB2771C37823F39C505C74F7BC1A34383F1928F99BDA3B164D0FE",
+    "bytes": 5356
+  },
+  {
+    "path": "Dashboard/backend\\main.py",
+    "sha256": "5F35C3E8F594C2E0E16F01FC230E4C2AB92570C7EE9B227A62D3C90D2ADA30CF",
+    "bytes": 4939
+  },
+  {
+    "path": "Dashboard/backend\\plan_capacity.py",
+    "sha256": "36DBAFAA22678763C83814FB4DAF9AC0861F7DD58B1810E6460AB9B6A44FD858",
+    "bytes": 5848
+  },
+  {
+    "path": "Dashboard/backend\\protocol_time.py",
+    "sha256": "591889DE920288DAF6B1325FF387CE68D91E766BE5D944A8AC7841C9A44F90CF",
+    "bytes": 1096
+  },
+  {
+    "path": "Dashboard/backend\\report_data.py",
+    "sha256": "69BDDB3E12A0F5446798DC82CB5506EA323734851932D0E977456E829CD8153D",
+    "bytes": 20436
+  },
+  {
+    "path": "Dashboard/backend\\runtime_config.py",
+    "sha256": "C94B311A2B5F664B7C23CB3C996E93602D55CFEBD427B199171EC4E56F6A8ACD",
+    "bytes": 7013
+  },
+  {
+    "path": "Dashboard/backend\\source_cache.py",
+    "sha256": "6CC3FC42D5CF437C24AAC3FF24207BA746131BB76EC9CEA24E108F26DAA23225",
+    "bytes": 47941
+  },
+  {
+    "path": "Dashboard/backend\\routers\\__init__.py",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+    "bytes": 0
+  },
+  {
+    "path": "Dashboard/backend\\routers\\config.py",
+    "sha256": "FA4504D8106DA3200377483792E3072B481631E8315ACDCDD3B56C40DD25F61A",
+    "bytes": 5747
+  },
+  {
+    "path": "Dashboard/backend\\routers\\dashboard.py",
+    "sha256": "9BE88214A8198557DB422DA7380B9F8EB3C53165EB20244891C1727F4B44C813",
+    "bytes": 15457
+  },
+  {
+    "path": "Dashboard/backend\\routers\\report.py",
+    "sha256": "AEC429C284BC007C546D57F7293F06B1E0B1392F424AFE91CB02B539050E6AA6",
+    "bytes": 5493
+  },
+  {
+    "path": "Dashboard/backend\\routers\\sources.py",
+    "sha256": "233F7F4733F33B657648C526EE976BA3AD48CBB02FB986E426F5ADA4AF847657",
+    "bytes": 4721
+  },
+  {
+    "path": "Dashboard/frontend\\index.html",
+    "sha256": "16A28200AEF72BC32C2AA561AB1874E842A27A808019238C58C4E5FDF5C23212",
+    "bytes": 9387
+  },
+  {
+    "path": "Dashboard/frontend\\legacy.html",
+    "sha256": "5E7E736BE248956EAE6116B3757E7D28804052848133CAB6D3CE5A7B3012C15F",
+    "bytes": 816
+  },
+  {
+    "path": "Dashboard/frontend\\css\\industrial-layout.css",
+    "sha256": "153F5BBD4302F2236F6B56C36DC5AAB5369D2375463E71C14EE71654F3BC6D2A",
+    "bytes": 12242
+  },
+  {
+    "path": "Dashboard/frontend\\css\\industrial.css",
+    "sha256": "A0190CD82C5D63450F17B51F30FC4637D4DAA25EE0B69ECFECE265230169F771",
+    "bytes": 3228
+  },
+  {
+    "path": "Dashboard/frontend\\css\\industrial.js",
+    "sha256": "F4F3EA30EFA2352A96EA0E232ED51E9732D4A754C65469A63FDFC5E50C7F6AB0",
+    "bytes": 5614
+  },
+  {
+    "path": "Dashboard/frontend\\css\\progress.css",
+    "sha256": "C628B1308F15EBB1142752C47E64DC2B0D75B319A9D4BB41699180549A7C054D",
+    "bytes": 6336
+  },
+  {
+    "path": "Dashboard/frontend\\css\\style.css",
+    "sha256": "BFF3262160D54CFC06C95195037CE70EE222A94E98911952DD59EC6023E6B1C7",
+    "bytes": 20945
+  },
+  {
+    "path": "Dashboard/frontend\\js\\auto-refresh.js",
+    "sha256": "602D86951DC53BFED4B9546BB9EBD3A41C40C0E67FCA33244805C7743D0430BE",
+    "bytes": 5562
+  },
+  {
+    "path": "Dashboard/frontend\\js\\daily-report.js",
+    "sha256": "7C40CB42272AD052D5103164AC66FB00B12189B475956A47DB41DA80AAF6267D",
+    "bytes": 11383
+  },
+  {
+    "path": "Dashboard/frontend\\js\\dashboard.js",
+    "sha256": "97854941B677F9ABEB62C6D6681CA57310C2B9E720110C4FED32109929B496E4",
+    "bytes": 40921
+  },
+  {
+    "path": "Dashboard/frontend\\js\\legacy-dashboard.js",
+    "sha256": "BFF52F63EC51A0CB3BEA586159CCDC951D57434E8B7CE08362618B4D674792AE",
+    "bytes": 46488
+  },
+  {
+    "path": "Dashboard/frontend\\js\\machine-board.js",
+    "sha256": "61691DAA01BD44B6C23DAA968EE0AD99A56928DEBF8AFB534C8C4EBD22C16236",
+    "bytes": 6823
+  },
+  {
+    "path": "Dashboard/frontend\\js\\page-sources.js",
+    "sha256": "3258E40AC8469D843FFFC838441507994866C3C3942271084ED14E0D80D76A98",
+    "bytes": 4308
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "env": "development",
+  "host": "127.0.0.1",
+  "port": 8000,
+  "isolation_root": "C:/Production-Management-Demo",
+  "data_dir": "C:/Production-Management-Demo/Dashboard/data",
+  "share_root": "C:/Production-Management-Demo/share",
+  "backup_dir": "C:/Production-Management-Demo/Dashboard/backup",
+  "upload_dir": "C:/Production-Management-Demo/Dashboard/uploads",
+  "output_dir": "C:/Production-Management-Demo/Dashboard/output",
+  "card_dir": "C:/Production-Management-Demo/Dashboard/cards",
+  "originals_dir": "C:/Production-Management-Demo/Dashboard/data/originals",
+  "temp_dir": "C:/Production-Management-Demo/Dashboard/temp",
+  "publisher_instance_id": "example-Dashboard"
+}

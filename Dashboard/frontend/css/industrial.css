@@ -1,0 +1,45 @@
+/* Canonical local UI baseline; tools/ui/sync.py distributes identical assets. */
+:root {
+  --ui-ink:#203744; --ui-muted:#526875; --ui-paper:#eef2f4; --ui-surface:#ffffff;
+  --ui-primary:#17647a; --ui-header:#193f50; --ui-line:#c7d3da;
+  --ui-warning:#865408; --ui-danger:#ad3434; --ui-success:#236c49;
+  --ui-radius:6px; --ui-gap:12px; --ui-font:"Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  --ui-data:Consolas,"Microsoft YaHei",monospace;
+  --ui-scroll-thumb:#8097a4; --ui-scroll-track:#e6edf1;
+  font-family:var(--ui-font); scrollbar-color:var(--ui-scroll-thumb) var(--ui-scroll-track);
+  scrollbar-width:auto;
+}
+* {box-sizing:border-box;scrollbar-color:var(--ui-scroll-thumb) var(--ui-scroll-track)}
+body {font-family:var(--ui-font);color:var(--ui-ink);background:var(--ui-paper);line-height:1.55}
+.cnc-environment {position:sticky;top:0;z-index:11000;padding:4px 12px;border-bottom:1px solid var(--ui-line);background:var(--ui-surface);color:var(--ui-warning);font-size:13px;text-align:center;font-weight:700}
+button,input,select,textarea {font-family:inherit;font-size:inherit}
+button,a,summary,[role=button] {cursor:pointer}
+button:disabled {cursor:not-allowed;opacity:.58}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:hover:not(:disabled) {filter:brightness(.96)}
+:focus-visible {outline:3px solid var(--ui-primary);outline-offset:3px}
+input:focus-visible,select:focus-visible,textarea:focus-visible {outline-offset:1px}
+input,select {min-height:36px;min-width:0}
+textarea {resize:none;min-height:100px}
+table {font-variant-numeric:tabular-nums}
+th {white-space:nowrap}
+td,pre {overflow-wrap:anywhere}
+button {white-space:normal}
+.ui-caption {color:var(--ui-muted);font-size:13px}
+.ui-head {background:var(--ui-header);color:#fff;border-bottom:4px solid var(--ui-primary)}
+.ui-head h1 {font-size:22px;letter-spacing:.02em}
+.ui-head nav a {color:#fff}
+.ui-search-clear {padding:6px 12px;flex:none;min-height:36px;border:1px solid var(--ui-line);border-radius:var(--ui-radius);background:var(--ui-surface);color:var(--ui-ink)}
+.ui-confirm {margin:auto;border:1px solid var(--ui-line);border-radius:var(--ui-radius);padding:24px;width:min(520px,94vw);max-height:90vh;overflow:auto;color:var(--ui-ink)}
+.ui-confirm::backdrop,dialog::backdrop {background:rgba(20,42,54,.5)}
+.ui-confirm p {white-space:pre-wrap;margin:16px 0;overflow-wrap:anywhere}
+.ui-confirm footer {display:flex;gap:12px;justify-content:flex-end}
+.ui-confirm button {padding:10px 18px;border:1px solid var(--ui-line);border-radius:var(--ui-radius)}
+.ui-confirm .ui-danger {background:var(--ui-danger);color:white;border-color:var(--ui-danger)}
+::-webkit-scrollbar {width:12px;height:12px}
+::-webkit-scrollbar-track {background:var(--ui-scroll-track)}
+::-webkit-scrollbar-thumb {background:var(--ui-scroll-thumb);border:3px solid var(--ui-scroll-track);border-radius:8px}
+::-webkit-scrollbar-thumb:hover {background:var(--ui-muted)}
+::-webkit-scrollbar-thumb:active {background:var(--ui-header)}
+@media(forced-colors:active){*{scrollbar-color:auto}:focus-visible{outline-color:Highlight}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

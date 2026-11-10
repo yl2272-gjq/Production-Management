@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工时管理 — 机加车间排产工具</title>
+<link rel="stylesheet" href="css/style.css?v=r606-20261009">
+<link rel="stylesheet" href="css/industrial.css?v=r606-20261009">
+</head>
+<body data-environment-endpoint="/api/health">
+
+<!-- ── Header ────────────────────────────── -->
+<header class="app-header ui-head">
+  <h1>⏱ 工时数据库维护</h1>
+  <nav>
+    <a href="/" class="btn">📋 工序列表</a>
+    <a href="/workhours.html" class="btn btn-primary">⏱ 工时管理</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- ── Toolbar ─────────────────────────── -->
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="showAddDialog()">➕ 新增记录</button>
+    <button class="btn btn-success" onclick="seedFromDefault()">📥 选择文件初始化</button>
+    <button class="btn btn-primary" onclick="showImportDialog()">📤 批量追加</button>
+    <input type="text" class="search-box" id="searchInput"
+           placeholder="搜索零件号 / 零件名 / 产品号...">
+  </div>
+
+  <!-- ── Messages ────────────────────────── -->
+  <div id="msgArea" role="status" aria-live="polite"></div>
+
+  <!-- ── Work Hours Table ────────────────── -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px">ID</th>
+          <th>产品号</th>
+          <th>零件号</th>
+          <th>零件名</th>
+          <th style="width:70px">工序号</th>
+          <th style="width:60px">工种</th>
+          <th>工序内容</th>
+          <th style="width:100px">准备时间</th>
+          <th style="width:100px">工序工时</th>
+          <th style="width:100px">装夹工时</th>
+          <th style="width:85px">一板几件</th>
+          <th style="width:80px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="whTableBody">
+        <tr><td colspan="12">
+          <div class="empty-state">
+            <p style="font-size:32px;">⏱</p>
+            <p>暂无工时数据，请初始化或新增记录</p>
+          </div>
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Pagination ──────────────────────── -->
+  <div class="pagination" id="pagination"></div>
+
+</div>
+
+<!-- ── Add/Edit Dialog ───────────────────── -->
+<div class="modal-overlay" id="editDialog" style="display:none">
+  <div class="modal">
+    <h2 id="editDialogTitle">新增工时记录</h2>
+    <p id="workHourFormError" class="alert alert-error" role="alert" hidden></p>
+    <div class="form-group">
+      <label>产品号</label>
+      <input type="text" id="editProductNo" placeholder="如 693S1601-16">
+    </div>
+    <div class="form-group">
+      <label>零件号 *</label>
+      <input type="text" id="editPartNo" required placeholder="如 AW8.333.0145">
+    </div>
+    <div class="form-group">
+      <label>零件名</label>
+      <input type="text" id="editPartName" placeholder="零件名称">
+    </div>
+    <div class="form-group">
+      <label>工序号 *</label>
+      <input type="number" id="editOpNo" required placeholder="工序号">
+    </div>
+    <div class="form-group">
+      <label>工序内容</label>
+      <input type="text" id="editOpContent" placeholder="如 精加工外形">
+    </div>
+    <div class="form-group">
+      <label>工种</label>
+      <select id="editWorkType">
+        <option value="CNC">CNC</option>
+        <option value="铣床">铣床</option>
+        <option value="钻床">钻床</option>
+      </select>
+    </div>
+    <div style="display: flex; gap: 12px;">
+      <div class="form-group" style="flex:1">
+        <label>准备时间 (min)</label>
+        <input type="number" step="0.1" id="editPrepTime" value="0">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>工序工时 (min)</label>
+        <input type="number" step="0.1" id="editProcessTime" value="0">
+      </div>
+      <div class="form-group" style="flex:1">
+        <label>装夹工时 (min)</label>
+        <input type="number" step="0.1" id="editSetupTime" value="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>一板几件</label>
+      <input type="number" id="editPartsPerFixture" value="1" min="1" style="width:120px;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeEditDialog()">取消</button>
+      <button class="btn btn-primary" id="editSaveBtn" onclick="saveWorkHour()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Import Dialog ──────────────────────── -->
+<div class="modal-overlay" id="importDialog" style="display:none">
+  <div class="modal">
+    <h2 id="importDialogTitle">📤 批量导入工时（追加）</h2>
+    <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px">
+      Excel 格式与机加车间工时台账.xlsx 的 Sheet 相同：产品号 | 零件号 | 零件名 | 工序号 | 工序内容 | 准备时间 | 工序工时 | 装夹工时 | 一板几件 | 工种<br>
+        图号与零件名一致后，按类型和工序号区分；不同号同名分别保留。普通导入跳过问题行，初始化须全部校验通过、备份并确认。请在Excel中维护名称和整组工时。
+    </p>
+    <div class="upload-zone" id="uploadZone"
+         onclick="document.getElementById('importFileInput').click()"
+         ondragover="event.preventDefault(); this.classList.add('dragover')"
+         ondragleave="this.classList.remove('dragover')"
+         ondrop="handleImportDrop(event)">
+      <p style="font-size: 32px;">📁</p>
+      <p>点击选择文件或拖拽 .xlsx 文件到此处</p>
+    </div>
+    <input type="file" id="importFileInput" accept=".xlsx" style="display:none"
+           onchange="handleImportSelected(this)">
+    <div id="importStatus"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeImportDialog()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Confirm Dialog ────────────────────── -->
+<div class="modal-overlay" id="confirmDialog" style="display:none">
+  <div class="modal">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirmDialog()">取消</button>
+      <button class="btn btn-danger" id="confirmBtn">确认</button>
+    </div>
+  </div>
+</div>
+
+<script src="css/industrial.js?v=r606-20261009"></script>
+<script src="js/api.js?v=r606-20261009"></script>
+<script src="js/workhours.js?v=r606-20261009"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "env": "development",
+  "host": "127.0.0.1",
+  "port": 8001,
+  "isolation_root": "C:/Production-Management-Demo",
+  "data_dir": "C:/Production-Management-Demo/PlanningPanel/data",
+  "share_root": "C:/Production-Management-Demo/share",
+  "backup_dir": "C:/Production-Management-Demo/PlanningPanel/backup",
+  "upload_dir": "C:/Production-Management-Demo/PlanningPanel/uploads",
+  "output_dir": "C:/Production-Management-Demo/PlanningPanel/output",
+  "card_dir": "C:/Production-Management-Demo/PlanningPanel/cards",
+  "originals_dir": "C:/Production-Management-Demo/PlanningPanel/data/originals",
+  "temp_dir": "C:/Production-Management-Demo/PlanningPanel/temp",
+  "publisher_instance_id": "example-PlanningPanel"
+}

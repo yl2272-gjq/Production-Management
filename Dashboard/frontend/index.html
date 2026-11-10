@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生产进度看板</title><link rel="stylesheet" href="/css/progress.css?v=unified-20261027"><link rel="stylesheet" href="/css/industrial.css?v=unified-20261027">
+  <link rel="stylesheet" href="/css/industrial-layout.css?v=unified-20261027">
+</head>
+<body data-environment-endpoint="/api/health">
+  <header class="ui-head"><div><h1>生产进度看板</h1><p>统计范围：已发布的流程卡、计划与报工。服务按配置自动采集；页面空闲时自动更新，操作中提示新数据。</p></div>
+    <button id="refreshSources" class="primary">手动采集</button></header>
+  <div class="app-shell">
+    <nav aria-label="看板导航" id="unitViews" class="side-nav">
+      <button type="button" data-unit="" data-view="progress" class="selected" aria-pressed="true">经理总览</button>
+      <p class="nav-group">机加车间</p>
+      <button type="button" data-unit="JJ" data-view="progress" aria-pressed="false">加工进度</button>
+      <button type="button" data-unit="JJ" data-view="daily" aria-pressed="false">加工日报</button>
+      <button type="button" data-unit="JJ" data-view="machine" aria-pressed="false">上机计划</button>
+      <p class="nav-group">修整车间</p>
+      <button type="button" data-unit="HGX" data-view="progress" aria-pressed="false">加工进度</button>
+      <button type="button" data-unit="HGX" data-view="daily" aria-pressed="false">加工日报</button>
+      <p class="nav-group">喷涂车间</p>
+      <button type="button" data-unit="PQ" data-view="progress" aria-pressed="false">加工进度</button>
+      <button type="button" data-unit="PQ" data-view="daily" aria-pressed="false">加工日报</button>
+      <p class="nav-group">采购部</p>
+      <button type="button" data-unit="CG" data-view="progress" aria-pressed="false">进度</button>
+      <p class="nav-group">质量部</p>
+      <button type="button" data-unit="ZL" data-view="progress" aria-pressed="false">进度</button>
+    </nav>
+    <main id="progressApp">
+      <p id="actionStatus" role="status" aria-live="polite">正在读取本地快照…</p>
+      <p id="autoRefreshBanner" class="auto-refresh-banner" role="status" hidden></p>
+      <p id="autoCollectStatus" class="auto-collect-status" role="status" hidden></p>
+      <section class="source-bar" aria-label="数据来源">
+        <details class="source-panel" id="sourcePanel"><summary><b>数据来源</b><span id="sourceDigest"></span><span id="autoCollectDigest"></span></summary>
+          <div id="sourceTimes" class="source-strip" aria-label="各来源数据时间"></div>
+          <details class="source-more"><summary>版本与采集结果</summary><div id="sourceStates" class="source-grid"></div></details>
+          <details class="settings"><summary>来源路径设置</summary>
+            <p>填写各发布根目录；留空使用部署配置的共享根。保存路径不会采集数据。</p>
+            <label>流程卡发布根 <input id="cardSource" placeholder="包含六包总 current.json 的根目录"></label>
+            <label>计划发布根 <input id="planSource" placeholder="包含计划及机加车间代码目录的发布根"></label>
+            <label>报工发布根 <input id="actualSource" placeholder="包含报工数据及五单位目录的发布根"></label>
+            <button id="saveSources">保存路径</button><span id="configStatus" role="status"></span>
+          </details>
+        </details>
+      </section>
+      <div id="progressView">
+        <p id="progressSources" class="page-sources" role="status"></p>
+        <section class="toolbar">
+          <label class="toolbar-search">搜索 <input id="searchInput" placeholder="任务号、图号、物料代码、零件名称" type="search"></label>
+          <label>状态 <select id="statusFilter"><option value="">全部</option><option value="complete">合格完成</option><option value="incomplete">未完成</option><option value="unknown">数据不全</option><option value="data_error">需核查</option></select></label>
+          <label><input type="checkbox" id="includeRevoked"> 含已撤销（历史）</label>
+          <label><input type="checkbox" id="showHidden"> 显示已隐藏项</label>
+        </section>
+        <div class="table-head">
+          <p class="scope-line"><span id="scopeInfo"></span> <span id="hiddenCount"></span></p>
+          <p class="table-actions"><button id="expandAll" type="button">全部展开</button> <button id="collapseAll" type="button">全部收起</button></p>
+        </div>
+        <p class="plan-legend" id="planLegend">计划列“预计 X 件/天”是按每天21小时连续加工估算的单台参考能力，不是实际报工，也不代表每天的实际产量。</p>
+        <div id="catalogWarning" class="warning" hidden></div>
+        <div class="table-wrap"><table class="progress-table"><thead><tr><th>任务号 / 工序</th><th>零件</th><th class="num">数量</th><th class="lane-plan">计划</th><th class="lane-report">报工</th><th class="lane-qual">合格</th><th>状态</th><th>流程卡 / 操作</th></tr></thead><tbody id="summaryBody"></tbody></table></div>
+        <p id="emptyState" hidden>没有符合条件的工序。</p>
+        <p class="pager" role="status"><button id="summaryPrev">上一页</button> <span id="summaryPageInfo">正在读取…</span> <button id="summaryNext">下一页</button></p>
+        <details id="legacyPlans"><summary>未关联流程卡的旧计划（不计入统计） <span id="legacyCount">0</span></summary><p><button id="legacyPrev">上一页</button> <span id="legacyPageInfo">正在读取…</span> <button id="legacyNext">下一页</button></p><div id="legacyBody"></div></details>
+        <footer>统计范围：已发布并采集的流程卡，不含合同总量，不代表齐套或交期。</footer>
+      </div>
+      <section id="dailyView" class="daily-view" hidden aria-label="加工日报">
+        <div class="daily-head">
+          <h2 id="dailyTitle">加工日报</h2>
+          <p class="daily-date"><button id="dailyPrev" type="button">前一日</button> <label>生产日期 <input id="dailyDate" type="date"></label> <button id="dailyNext" type="button">后一日</button> <button id="dailyToday" type="button">当前生产日</button></p>
+          <p id="dailyWindow" class="daily-meta"></p>
+          <p id="dailyAsOf" class="daily-meta"></p>
+          <p id="dailySources" class="page-sources" role="status"></p>
+        </div>
+        <section class="toolbar"><label class="toolbar-search">搜索 <input id="dailySearch" placeholder="任务号、图号、物料代码、零件名称" type="search"></label></section>
+        <p id="dailySummary" class="scope-line" role="status"></p>
+        <div class="table-wrap"><table class="progress-table daily-table"><thead>
+          <tr><th rowspan="2">任务号 / 工序</th><th colspan="3" class="lane-report">报工（生产）</th><th colspan="3" class="lane-qual">合格（检验）</th><th colspan="3" class="lane-qual">报废（检验）</th><th rowspan="2">SFC 明细</th></tr>
+          <tr><th class="num">日班</th><th class="num">夜班</th><th class="num">全天</th><th class="num">日班</th><th class="num">夜班</th><th class="num">全天</th><th class="num">日班</th><th class="num">夜班</th><th class="num">全天</th></tr>
+        </thead><tbody id="dailyBody"></tbody></table></div>
+        <p id="dailyEmpty" hidden></p>
+        <p class="pager" role="status"><button id="dailyPrevPage" type="button">上一页</button> <span id="dailyPageInfo"></span> <button id="dailyNextPage" type="button">下一页</button></p>
+        <p id="dailyNotes" class="daily-notes"></p>
+        <footer>按报工、检验各自的实际登记时间归入生产日期和班次（日班 08:00–20:30，夜班 20:30–次日 08:00）；首件判定不计入；不同工序的数量不相加，不代表零件产量。</footer>
+      </section>
+      <section id="machineView" class="machine-view" hidden aria-label="机加车间上机计划">
+        <div class="machine-head">
+          <h2>机加车间上机计划 <span id="planDateRange"></span></h2>
+          <p class="machine-nav"><button id="machinePrev" type="button">‹ 前一周</button> <button id="machineToday" type="button">回到今天</button> <button id="machineNext" type="button">后一周 ›</button></p>
+          <p class="machine-note">按计划开始日期显示；计划数量为该设备安排的分配数量，不是当天产量。</p>
+          <p id="machineSources" class="page-sources" role="status"></p>
+        </div>
+        <div class="machine-grid" id="machineGrid"></div>
+        <div id="machineFooter" class="machine-footer"></div>
+        <p class="machine-state" id="planState" role="status"></p>
+      </section>
+    </main>
+  </div>
+  <script src="/css/industrial.js?v=unified-20261027"></script>
+  <script src="/js/page-sources.js?v=unified-20261027"></script>
+  <script src="/js/auto-refresh.js?v=autocollect-20261028"></script>
+  <script src="/js/machine-board.js?v=unified-20261027"></script>
+  <script src="/js/daily-report.js?v=unified-20261027"></script>
+  <script src="/js/dashboard.js?v=unified-20261027"></script>
+</body>
+</html>

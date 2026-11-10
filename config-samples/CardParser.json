@@ -1,0 +1,15 @@
+{
+  "env": "development",
+  "host": "127.0.0.1",
+  "port": 8766,
+  "isolation_root": "C:/Production-Management-Demo",
+  "data_dir": "C:/Production-Management-Demo/CardParser/data",
+  "share_root": "C:/Production-Management-Demo/share",
+  "backup_dir": "C:/Production-Management-Demo/CardParser/backup",
+  "upload_dir": "C:/Production-Management-Demo/CardParser/uploads",
+  "output_dir": "C:/Production-Management-Demo/CardParser/output",
+  "card_dir": "C:/Production-Management-Demo/CardParser/cards",
+  "originals_dir": "C:/Production-Management-Demo/CardParser/data/originals",
+  "temp_dir": "C:/Production-Management-Demo/CardParser/temp",
+  "publisher_instance_id": "example-CardParser"
+}
