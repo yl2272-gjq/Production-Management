@@ -46,3 +46,7 @@ temp/
 .superpowers/
 .idea/
 .vscode/
+
+# Local evaluation instance and runtime build output
+instance/
+dist/

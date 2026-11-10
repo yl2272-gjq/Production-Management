@@ -1,0 +1,15 @@
+Production Management
+Copyright (c) 2026 Production Management contributors
+
+The project source code is licensed under GNU AGPL version 3 only
+(SPDX-License-Identifier: AGPL-3.0-only). See LICENSE for the complete terms.
+
+Third-party components retain their respective copyrights and licenses.
+The project license does not replace the licenses of Python, PyMuPDF,
+MuPDF, or any other bundled dependency. See THIRD_PARTY_NOTICES.md and
+dependency-inventory.json, and retain the license files shipped with
+each runtime and installed distribution.
+
+Tengyi MES is identified as the source system from which compatible
+input data is exported. This project does not include Tengyi MES source
+code, accounts, production records, or a license to third-party business data.

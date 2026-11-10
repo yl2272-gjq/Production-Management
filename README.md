@@ -15,15 +15,15 @@ A production management system for multiple manufacturing processes, using proce
 
 ### Scope of this version
 
-This is a source-sharing candidate assembled from the current working directories, not a complete offline installation package. It includes the four modules' source code, frontend static files, dependency declarations, and existing launchers. It excludes real business databases, production Excel/PDF files, account data, uploaded originals, backups, original Git history, and bundled Python runtimes. Site-specific test scripts and internal operations documentation are not included in this version.
+This repository contains a source-sharing candidate assembled from the working directories. A separate Windows evaluation package bundles the required runtimes; see [INSTALL.md](INSTALL.md) for setup and local startup. It includes the four modules' source code, frontend static files, dependency declarations, and existing launchers. It excludes real business databases, production Excel/PDF files, account data, uploaded originals, backups, original Git history, and bundled Python runtimes. Site-specific test scripts and internal operations documentation are not included. Tests for the public setup, launch and packaging adapters are included under `tests`.
 
-The source snapshot includes code that had not yet been committed to the original repositories. `source-manifest.json` records the SHA-256 hash of each source file so the snapshot's integrity can be checked.
+The source snapshot includes code that had not yet been committed to the original repositories. `source-manifest.json` records `sha256_lf` for the selected source and documentation files: normalize CRLF to LF before hashing, so Git/Windows line-ending conversion does not cause false mismatches. The Windows ZIP uses a separate raw-byte `package-manifest.json`.
 
 ### Runtime requirements
 
 The current `launch.py` checks that dependencies are loaded from each module's `python/Lib/site-packages` directory and that the Python user site is disabled. Cloning this repository or installing the requirements in a conventional virtual environment alone does not satisfy these launcher requirements.
 
-Before running the system, provide a compatible, controlled Python runtime and dependencies for each module. This candidate does not yet include downloadable runtime packages or an automated installation workflow. Do not distribute existing production data directories with the software. See each module's `requirements.txt` for its declared dependency versions.
+Before running the system, provide a compatible, controlled Python runtime and dependencies for each module. The Windows evaluation package adds `00-Setup.bat` and four numbered launchers. GitHub source downloads still exclude the runtimes. Do not distribute existing production data directories with the software. See each module's `requirements.txt` for its declared dependency versions.
 
 ### Configuration and startup (with complete runtimes available)
 
@@ -49,7 +49,7 @@ All sample configurations bind to `127.0.0.1`. Modules exchange published data t
 
 - Some legacy entry points still contain paths from the original development machine. Always provide explicit configuration as described above.
 - This packaging work does not modify business logic. Full integration testing across the four modules and acceptance testing with real data have not been performed for this candidate.
-- An open-source license has not yet been selected. The publisher needs to choose the licensing terms and add a LICENSE file to clarify third-party use, modification, and redistribution.
+- Project code is licensed under **AGPL-3.0-only**; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [SOURCE_AVAILABILITY.md](SOURCE_AVAILABILITY.md). Commercial use is allowed subject to the license terms, including applicable corresponding-source obligations.
 
 ---
 
@@ -68,15 +68,15 @@ All sample configurations bind to `127.0.0.1`. Modules exchange published data t
 
 ### 此版本的范围
 
-这是从当前工作目录整理的源码分享候选版，不是完整离线安装包。包含四模块源码、前端静态文件、依赖声明和原有启动入口；不包含真实业务数据库、生产 Excel/PDF、账号数据、上传原件、备份、原 Git 历史或捆绑 Python。现场测试脚本与内部运维文档未纳入本版。
+本仓库是从工作目录整理的源码分享候选版。另行制作的 Windows 试用包包含所需运行时；配置和启动方式见 [INSTALL.md](INSTALL.md)。包含四模块源码、前端静态文件、依赖声明和原有启动入口；不包含真实业务数据库、生产 Excel/PDF、账号数据、上传原件、备份、原 Git 历史或捆绑 Python。现场测试脚本与内部运维文档未纳入本版；公开配置、启动及打包工具的测试位于 `tests`。
 
-源码保留当前工作目录的内容，包括尚未提交到原仓库的代码。`source-manifest.json` 记录各源码文件的 SHA-256，用于核对副本完整性。
+源码保留当前工作目录的内容，包括尚未提交到原仓库的代码。`source-manifest.json` 对源码及文档记录 `sha256_lf`：计算前将 CRLF 统一为 LF，避免 Git/Windows 换行转换导致误报。Windows 包另用 `package-manifest.json` 校验实际文件字节。
 
 ### 运行条件
 
 当前 `launch.py` 会验证依赖是否来自各模块的 `python/Lib/site-packages`，并要求禁用用户 site。因此，仅克隆此仓库或在普通虚拟环境中安装 requirements，不能直接满足原有启动器条件。
 
-运行前需要为各模块提供匹配的受控 Python 运行时与依赖。此候选版尚未提供运行时下载包或自动安装流程。不要把现有生产环境的数据目录一起复制给其他使用者。各模块依赖版本以本目录内 `requirements.txt` 为准。
+运行前需要为各模块提供匹配的受控 Python 运行时与依赖。Windows 试用包增加了 `00-Setup.bat` 和四个编号启动入口；GitHub 源码下载仍不含运行时。不要把现有生产环境的数据目录一起复制给其他使用者。各模块依赖版本以本目录内 `requirements.txt` 为准。
 
 ### 配置与启动（具备完整运行时后）
 
@@ -102,5 +102,5 @@ ReportPanel 首次建立管理员时从环境变量 `CNC_BOOTSTRAP_ADMIN_PASSWOR
 
 - 部分旧入口仍有原开发机路径常量；按上述流程始终提供显式配置。
 - 本次整理不修改业务代码，没有执行完整四模块联调或真实数据验收。
-- 当前未选定开源许可证。发布者确认授权方式并补充 LICENSE 后，才能明确说明第三方使用、修改与分发条件。
+- 项目代码采用 **AGPL-3.0-only**，详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方组件保留各自许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [SOURCE_AVAILABILITY.md](SOURCE_AVAILABILITY.md)。允许商用，但须遵守相应许可和提供对应源码的要求。
 
