@@ -15,7 +15,7 @@ A production management system for multiple manufacturing processes, using proce
 
 ### Scope of this version
 
-This repository contains a source-sharing candidate assembled from the working directories. A separate Windows evaluation package bundles the required runtimes; see [INSTALL.md](INSTALL.md) for setup and local startup. It includes the four modules' source code, frontend static files, dependency declarations, and existing launchers. It excludes real business databases, production Excel/PDF files, account data, uploaded originals, backups, original Git history, and bundled Python runtimes. Site-specific test scripts and internal operations documentation are not included. Tests for the public setup, launch and packaging adapters are included under `tests`.
+This source release includes all four modules and adds PlanningPanel updates for scheduling and publication, ledger validation and backup, optional hours reuse, and Excel reconciliation. See [RELEASE_NOTES.md](RELEASE_NOTES.md) for details and [INSTALL.md](INSTALL.md) for runtime setup. The historical Windows evaluation ZIP corresponds to its own tagged source revision. The GitHub checkout includes source, frontend assets, dependency declarations, launchers, and fictional tests. Production records and runtimes are distributed separately from the source checkout.
 
 The source snapshot includes code that had not yet been committed to the original repositories. `source-manifest.json` records `sha256_lf` for the selected source and documentation files: normalize CRLF to LF before hashing, so Git/Windows line-ending conversion does not cause false mismatches. The Windows ZIP uses a separate raw-byte `package-manifest.json`.
 
@@ -43,12 +43,22 @@ Use the corresponding configuration file for each other module. Passing the star
 
 When creating the initial administrator, ReportPanel reads the initial password from the `CNC_BOOTSTRAP_ADMIN_PASSWORD` environment variable; see `backend/database.py` for implementation details. Set your own password and do not commit it to the repository. No preconfigured account database is supplied.
 
-All sample configurations bind to `127.0.0.1`. Modules exchange published data through the shared directory; configure collection sources in the relevant management interfaces to match your local deployment. Publishing the source code does not deploy a public web service.
+All sample configurations bind to `127.0.0.1`. CardParser publishes the confirmed card catalog and unit task packages to the shared directory. PlanningPanel collects the machining tasks and publishes plans. ReportPanel collects the unit tasks, matches a scanned order and operation code to a card operation, and publishes reporting records. Dashboard collects the card, plan and report publications and joins them by the stable card operation ID. Configure the collection roots in each module's settings if they differ from the common local share.
+
+### Fictional workflow
+
+From the checkout root, use Python 3.14 and the four controlled Windows runtimes:
+
+```powershell
+python tools/demo_workflows.py --output C:/Production-Management-Example
+```
+
+Choose a new local output directory outside the checkout. If the runtimes are installed in a separate directory, pass it with `--runtime-root`. Enter a local demo password when prompted. The example publishes three fictional cards, detects overlapping assignments on one machine, reuses matching hours, records two pieces from a matched QR payload, and collects the results in Dashboard. It also produces a three-sheet ledger export and a seven-sheet read-only comparison. Run `python -m unittest discover -s tests -v` for regressions. Set `CNC_PLANNING_PYTHON` to the PlanningPanel interpreter if the test runner uses a different Python installation.
 
 ### Development notes and limitations
 
-- Some legacy entry points still contain paths from the original development machine. Always provide explicit configuration as described above.
-- This packaging work does not modify business logic. Full integration testing across the four modules and acceptance testing with real data have not been performed for this candidate.
+- Use explicit configuration when launching the modules. The current CardParser and ReportPanel defaults use module-local directories.
+- The demonstration starts from constructed, confirmed card data and covers the local publication interfaces. PDF extraction, production deployment, and shop-floor acceptance are outside this validation. The ledger report describes differences in stored records and workbook values. It supplies no machine measurements.
 - Project code is licensed under **AGPL-3.0-only**; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [SOURCE_AVAILABILITY.md](SOURCE_AVAILABILITY.md). Commercial use is allowed subject to the license terms, including applicable corresponding-source obligations.
 
 ---
@@ -68,7 +78,7 @@ All sample configurations bind to `127.0.0.1`. Modules exchange published data t
 
 ### 此版本的范围
 
-本仓库是从工作目录整理的源码分享候选版。另行制作的 Windows 试用包包含所需运行时；配置和启动方式见 [INSTALL.md](INSTALL.md)。包含四模块源码、前端静态文件、依赖声明和原有启动入口；不包含真实业务数据库、生产 Excel/PDF、账号数据、上传原件、备份、原 Git 历史或捆绑 Python。现场测试脚本与内部运维文档未纳入本版；公开配置、启动及打包工具的测试位于 `tests`。
+本源码版提供四个模块，并更新排产发布、台账校验与备份、可选工时复用和 Excel 核对。功能详见 [RELEASE_NOTES.md](RELEASE_NOTES.md)，运行方式见 [INSTALL.md](INSTALL.md)。历史 Windows 试用包对应其标签上的源码版本。GitHub 工作副本包含源码、前端资源、依赖声明、启动入口和虚构数据测试。现场业务数据及运行时独立于源码工作副本。
 
 源码保留当前工作目录的内容，包括尚未提交到原仓库的代码。`source-manifest.json` 对源码及文档记录 `sha256_lf`：计算前将 CRLF 统一为 LF，避免 Git/Windows 换行转换导致误报。Windows 包另用 `package-manifest.json` 校验实际文件字节。
 
@@ -96,11 +106,15 @@ if ($LASTEXITCODE -ne 0) { throw '请先解决配置或运行时问题' }
 
 ReportPanel 首次建立管理员时从环境变量 `CNC_BOOTSTRAP_ADMIN_PASSWORD` 读取初始密码，具体要求见 `backend/database.py`。请自行设置，不要将密码写入仓库。此仓库不提供现成账号数据库。
 
-配置样例全部绑定 `127.0.0.1`。模块之间通过共享目录交换发布数据，具体采集来源需在相应管理界面按本地部署设置。不要将源码发布理解为已经部署了公网服务。
+配置样例全部绑定 `127.0.0.1`。CardParser 向共享目录发布已确认的流程卡目录和各单位任务包。PlanningPanel 采集机加任务并发布排产计划。ReportPanel 采集对应单位任务，用扫码的工单和工序代码匹配卡工序，发布报工记录。Dashboard 采集流程卡、排产和报工的发布结果，按稳定的卡工序标识汇总。使用不同采集目录时，在对应模块中配置本地路径。
+
+### 虚构数据演示
+
+在源码目录用 Python 3.14 执行上面的 `python tools/demo_workflows.py --output C:/Production-Management-Example`。目标应为源码工作副本外尚未创建的本地目录。四模块运行时在别处时传入 `--runtime-root`，按提示设置本地演示密码。脚本发布三份虚构流程卡，检查同机排产冲突、工时匹配复用、扫码匹配和待人工核对、报工及看板采集，并生成三表台账导出和七表只读核对。运行 `python -m unittest discover -s tests -v` 可复验回归。测试解释器与排产解释器分开时，把 `CNC_PLANNING_PYTHON` 指向后者。
 
 ### 开发与限制
 
-- 部分旧入口仍有原开发机路径常量；按上述流程始终提供显式配置。
-- 本次整理不修改业务代码，没有执行完整四模块联调或真实数据验收。
+- 按上述流程使用显式配置启动。当前 CardParser 和 ReportPanel 的默认目录位于各自模块内。
+- 演示从构造的已确认流程卡开始，覆盖本机发布与采集接口。PDF 提取、现场部署和生产验收未纳入本次验证。台账核对反映记录和表格数值的差异，未使用机器实测时间。
 - 项目代码采用 **AGPL-3.0-only**，详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。第三方组件保留各自许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 [SOURCE_AVAILABILITY.md](SOURCE_AVAILABILITY.md)。允许商用，但须遵守相应许可和提供对应源码的要求。
 

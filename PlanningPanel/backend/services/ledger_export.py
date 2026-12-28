@@ -6,6 +6,12 @@ from openpyxl import Workbook
 from backend.services.workhours_service import SHEET_CONFIG
 
 
+class LedgerNotExportable(ValueError):
+    def __init__(self, rows):
+        self.check=dict(exportable=False,issue_count=len(rows),issues=[dict(sheet='台账',part_no=r['part_no'],op_no=r['op_no'],reason='加工类型不是 CNC / 铣床 / 钻床') for r in rows[:10]])
+        super().__init__('台账含未知加工类型，无法导出可导回文件')
+
+
 def export_ledger_xlsx(db,path,revision=None):
     # Connection form retained for existing manual/export callers. Background
     # callers pass materialized rows and the revision from the same snapshot.
@@ -16,8 +22,8 @@ def export_ledger_xlsx(db,path,revision=None):
     else:rows=db
 
     types = [cfg['work_type'] for cfg in SHEET_CONFIG.values()]
-    if any(r['work_type'] not in types for r in rows):
-        raise ValueError('台账含未知加工类型，无法导出可导回文件')
+    invalid=[r for r in rows if r['work_type'] not in types]
+    if invalid:raise LedgerNotExportable(invalid)
     wb=Workbook();wb.remove(wb.active);total=0;content=hashlib.sha256()
     try:
         for sheet,cfg in SHEET_CONFIG.items():
@@ -25,11 +31,12 @@ def export_ledger_xlsx(db,path,revision=None):
             columns=dict(cfg['columns'])
             if cfg['work_type']!='CNC':columns.update({'装夹工时':'setup_time','一板几件':'parts_per_fixture'})
             ws.append(list(columns))
+            total_row=1
             content.update(sheet.encode('utf8'))
             for row in sorted((r for r in rows if r['work_type']==cfg['work_type']),key=lambda r:(r['part_no'] or '',r['op_no'] or '',r['id'])):
                 content.update(json.dumps([row[f] for f in columns.values()],ensure_ascii=False,separators=(',',':')).encode('utf8'))
                 # Explicit string cells prevent formula execution for literal ledger text.
-                total_row=ws.max_row+1
+                total_row+=1
                 for col,field in enumerate(columns.values(),1):
                     value=row[field] if row[field] is not None else ''
                     # Excel numeric serialization uses 16 significant digits. Preserve

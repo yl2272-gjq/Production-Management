@@ -2,15 +2,27 @@
 Work hours database maintenance API routes.
 """
 
+import json
 import os
+from datetime import datetime, timedelta, timezone
+from ntpath import basename
+from pathlib import Path
+from tempfile import gettempdir
 from typing import List, Dict, Optional
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Query, Body
+from fastapi.responses import FileResponse
+from starlette.background import BackgroundTask
 from zipfile import BadZipFile
 from openpyxl.utils.exceptions import InvalidFileException
 from uuid import uuid4
 from pydantic import BaseModel, Field
+from backend.database import get_db
+from backend.runtime_config import get_config
 from backend.schemas import WorkHourIn, WorkHourUpdate, WorkHourOut, WorkHourPage
+from backend.services.hours_import_service import _preview_path
+from backend.services.ledger_export import LedgerNotExportable, export_ledger_xlsx
+from backend.services.ledger_reconcile import build_reconcile_xlsx
 from backend.services.workhours_service import (
     list_work_hours,
     create_work_hour,
@@ -22,6 +34,57 @@ from backend.services.workhours_service import (
 )
 
 router = APIRouter(prefix="/api/workhours", tags=["workhours"])
+
+
+def _download_path():
+    temp_dir = Path(get_config().get('temp_dir') or gettempdir())
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    return temp_dir / ('workhours-' + uuid4().hex + '.xlsx')
+
+
+def _xlsx_attachment(path, title):
+    stamp = datetime.now(timezone(timedelta(hours=8))).strftime('%Y%m%d-%H%M')
+    return FileResponse(
+        path,
+        media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        filename=f'{title}-{stamp}.xlsx',
+        background=BackgroundTask(path.unlink, missing_ok=True),
+    )
+
+
+@router.get('/export/xlsx', response_class=FileResponse)
+def export_work_hours():
+    path = _download_path()
+    try:
+        with get_db() as db:
+            export_ledger_xlsx(db, path)
+    except LedgerNotExportable as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+
+    return _xlsx_attachment(path, '工时台账')
+
+
+@router.get('/import/{preview_id}/reconcile', response_class=FileResponse)
+def reconcile_work_hours(preview_id: str):
+    try:
+        preview = json.loads(_preview_path(preview_id).read_text(encoding='utf-8'))
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail='导入预览不存在，请重新预览') from exc
+
+    path = _download_path()
+    try:
+        with get_db() as db:
+            build_reconcile_xlsx(preview, db, path)
+    except ValueError as exc:
+        path.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return _xlsx_attachment(path, '台账核对')
 
 
 @router.get('/{wh_id}', response_model=WorkHourOut)
@@ -115,7 +178,15 @@ async def import_work_hours(
     with open(file_path, "wb") as f:
         f.write(await file.read())
 
-    try:return preview_work_hours_import(file_path,mode=mode)
+    try:
+        if mode != 'append':
+            return preview_work_hours_import(file_path, mode=mode)
+        result = preview_work_hours_import(file_path, mode=mode, persist=False)
+        saved = dict(result, source_filename=basename(file.filename or ''))
+        _preview_path(result['preview_id']).write_text(
+            json.dumps(saved, ensure_ascii=False, allow_nan=False), encoding='utf-8',
+        )
+        return result
     except (ValueError, BadZipFile, InvalidFileException) as exc:
         os.remove(file_path)
         raise HTTPException(status_code=400,detail='工时Excel预览失败：'+str(exc))

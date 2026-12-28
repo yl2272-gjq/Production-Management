@@ -5,6 +5,7 @@
   "isolation_root": "C:/Production-Management-Demo",
   "data_dir": "C:/Production-Management-Demo/PlanningPanel/data",
   "share_root": "C:/Production-Management-Demo/share",
+  "backup_mirror_dir": null,
   "backup_dir": "C:/Production-Management-Demo/PlanningPanel/backup",
   "upload_dir": "C:/Production-Management-Demo/PlanningPanel/uploads",
   "output_dir": "C:/Production-Management-Demo/PlanningPanel/output",

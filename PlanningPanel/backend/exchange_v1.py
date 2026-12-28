@@ -39,8 +39,11 @@ def _safe_file(root, relative):
             or ':' in relative or relative.startswith('/')
             or any(part in ('', '.', '..') for part in relative.split('/'))):
         raise PublicationError('unsafe_path', str(relative))
-    base = os.path.realpath(os.path.abspath(root))
-    path = os.path.realpath(os.path.join(base, *relative.split('/')))
+    try:
+        base = os.path.realpath(os.path.abspath(root))
+        path = os.path.realpath(os.path.join(base, *relative.split('/')))
+    except OSError as exc:
+        raise PublicationError('incomplete', '共享不可用，读取失败：%s' % exc) from exc
     try:
         inside = os.path.commonpath((base, path)) == base
     except ValueError:
@@ -56,7 +59,10 @@ def _json_file(root, relative):
         with open(path, 'rb') as f:
             return json.load(f)
     except (OSError, ValueError, UnicodeError) as exc:
-        raise PublicationError('incomplete', '%s: %s' % (relative, exc))
+        detail = '%s: %s' % (relative, exc)
+        if isinstance(exc, OSError):
+            detail = '共享不可用，读取失败：' + detail
+        raise PublicationError('incomplete', detail)
 
 
 def _manifest(root, name, schema_version=1):
@@ -97,7 +103,7 @@ def _manifest(root, name, schema_version=1):
             with open(path, 'rb') as f:
                 payload = f.read()
         except OSError as exc:
-            raise PublicationError('incomplete', '%s: %s' % (relative, exc))
+            raise PublicationError('incomplete', '共享不可用，读取失败：%s: %s' % (relative, exc))
         if len(payload) != size or hashlib.sha256(payload).hexdigest() != checksum:
             raise PublicationError('checksum_mismatch', relative)
         contents[relative] = payload

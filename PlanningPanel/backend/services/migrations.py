@@ -33,7 +33,7 @@ def readonly_connection(path):
     return sqlite3.connect(uri, uri=True, timeout=5)
 
 
-def backup_database(source, target):
+def backup_database(source, target, *, live_source=False):
     """Acquire a committed consistent copy including WAL; refuse to replace any file."""
     source, target = Path(source).resolve(), Path(target).resolve()
     if 'CNC_CONFIG' in os.environ:
@@ -46,7 +46,9 @@ def backup_database(source, target):
     with target.open('xb'):
         pass
     try:
-        with closing(readonly_connection(source)) as src, closing(sqlite3.connect(str(target))) as dst:
+        # Active WAL sources must honor SQLite locks even before a WAL exists.
+        connection=sqlite3.connect(source.as_uri()+'?mode=ro',uri=True,timeout=5) if live_source else readonly_connection(source)
+        with closing(connection) as src, closing(sqlite3.connect(str(target))) as dst:
             src.backup(dst)
             dst.execute('PRAGMA journal_mode=DELETE')
     except Exception:

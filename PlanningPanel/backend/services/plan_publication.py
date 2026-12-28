@@ -2,6 +2,7 @@
 import hashlib
 import errno
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -17,6 +18,11 @@ from backend.exchange_v1 import read_publication, _safe_file, _json_file, _read_
 from backend.protocol_time import protocol_time
 from backend.capacity_contract import KEY as CAPACITY_KEY, capacity_item
 from backend.calendar_contract import KEY as CALENDAR_KEY, build as build_calendar, enabled as calendar_enabled
+
+from backend.services.mirror_store import is_file_in_use
+
+_POINTER_UNSET=object()
+POINTER_REPLACE_DELAYS=(0.05,0.1,0.2,0.4,0.8,1.0)
 
 POINTER='计划/JJ/current.json'
 _PUBLISH_LOCK=threading.Lock()
@@ -314,13 +320,36 @@ def _immutable(root,name,raw):
         if temporary.exists():temporary.unlink()
 
 
-def _replace_pointer(root,raw):
+def _replace_pointer(root,raw,original_pointer=_POINTER_UNSET):
     path=Path(_safe_file(str(root),POINTER));path.parent.mkdir(parents=True,exist_ok=True)
+    if original_pointer is _POINTER_UNSET:
+        context=getattr(_attempt_context,'value',None)
+        original_pointer=context['original_pointer'] if context and 'original_pointer' in context else (path.read_bytes() if path.exists() else None)
     temporary=path.with_name('.current-'+uuid4().hex+'.tmp')
     try:
         with temporary.open('xb') as stream:
             stream.write(raw);stream.flush();os.fsync(stream.fileno())
-        os.replace(str(temporary),str(path))
+        retries=0
+        while True:
+            try:
+                os.replace(str(temporary),str(path))
+                break
+            except OSError as exc:
+                if not is_file_in_use(exc):raise
+                if retries==len(POINTER_REPLACE_DELAYS):
+                    try:written=path.read_bytes()
+                    except OSError:raise exc
+                    if written==raw:break
+                    raise
+                time.sleep(POINTER_REPLACE_DELAYS[retries])
+                current = path.read_bytes() if path.exists() else None
+                if current == raw:
+                    break
+                if current != original_pointer:
+                    raise PublishGuardError('共享计划指针在发布期间改变，保留新指针并人工核查')
+                retries+=1
+        if retries:logging.getLogger(__name__).info('计划指针被占用，重试 %s 次后成功',retries)
+        return retries
     finally:
         if temporary.exists():temporary.unlink()
 
@@ -475,6 +504,7 @@ def _publish_plan() -> dict:
         current=None
         pointer=Path(_safe_file(str(root),POINTER))
         original_pointer=pointer.read_bytes() if pointer.exists() else None
+        context['original_pointer']=original_pointer
         if pointer.exists():
             current_package=read_plan_publication(str(root),POINTER)
             current=current_package['manifest']
@@ -544,14 +574,21 @@ def _publish_plan() -> dict:
                 if recovering and _revision(db,for_plan=True)!=revision:raise PublishGuardError('确认后的本地计划已变化，请重新预览，保留原共享指针')
                 if (pointer.read_bytes() if pointer.exists() else None)!=original_pointer:
                     raise PublishGuardError('共享计划指针在发布期间改变，保留新指针并人工核查')
-                _replace_pointer(root,dumps(dict(schema_version=schema,manifest=manifest_name)).encode('utf-8'))
+                # Manual recovery has a local attempt too. Install it while replacing
+                # so retries use its starting pointer, just like ordinary publication.
+                previous_context=getattr(_attempt_context,'value',None)
+                _attempt_context.value=context
+                try:
+                    state['pointer_replace_retries']=_replace_pointer(root,dumps(dict(schema_version=schema,manifest=manifest_name)).encode('utf-8'))
+                finally:
+                    _attempt_context.value=previous_context
                 state.update(shared_state='published',error=None,publish_guard=False)
                 if recovering:_save(state,db)
             if not recovering:_save(state)
         _clear_guard()
     except (OSError,ValueError,sqlite3.Error,TypeError,KeyError) as exc:
         state=state or dict(shared_state='pending',generation=0,publication_id=None)
-        state.update(shared_state='failed',error=str(exc),
+        state.update(shared_state='failed',error=('共享不可用，计划发布失败：' if isinstance(exc,OSError) else '')+str(exc),
             publish_guard=bool(isinstance(exc,PublishGuardError) or guard_blocked or _auto_guard_blocked.is_set()))
         if isinstance(exc,PublishGuardError):_latch_guard(exc)
         try:_save(state)

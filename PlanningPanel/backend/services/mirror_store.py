@@ -1,4 +1,5 @@
 """Verified file copies and conservative rotation; never opens remote SQLite."""
+import errno
 import hashlib
 import json
 import os
@@ -9,10 +10,33 @@ import tempfile
 from uuid import uuid4
 
 
+def is_file_in_use(exc):
+    """Only the platform's PermissionError sharing/access-denied cases retry."""
+    if not isinstance(exc,PermissionError):return False
+    if os.name=='nt':return getattr(exc,'winerror',None) in (5,32)
+    return exc.errno==errno.EACCES
+
+
 def digest(path):
     value=hashlib.sha256()
-    with Path(path).open('rb') as stream:
-        for block in iter(lambda:stream.read(1024*1024),b''):value.update(block)
+    try:
+        with Path(path).open('rb') as stream:
+            for block in iter(lambda:stream.read(1024*1024),b''):value.update(block)
+    except PermissionError as exc:
+        if os.name=='nt' and getattr(exc,'winerror',None) is None:
+            # CRT open() loses the native sharing error. Probe through Win32 so
+            # the strict winerror 5/32 classifier can use the actual error.
+            import ctypes
+            from ctypes import wintypes
+            kernel=ctypes.WinDLL('kernel32',use_last_error=True)
+            create=kernel.CreateFileW
+            create.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,wintypes.DWORD,ctypes.c_void_p,wintypes.DWORD,wintypes.DWORD,wintypes.HANDLE]
+            create.restype=wintypes.HANDLE
+            handle=create(str(path),0x80000000,7,None,3,0,None)
+            if handle==wintypes.HANDLE(-1).value:raise ctypes.WinError(ctypes.get_last_error())
+            kernel.CloseHandle.argtypes=[wintypes.HANDLE]
+            kernel.CloseHandle(handle)
+        raise
     return value.hexdigest()
 
 
@@ -55,23 +79,55 @@ def rotate_latest(dest_dir,src,latest,previous,meta,cancel=None):
     staged,expected=_stage(src,dest_dir,latest,cancel)
     current,old=dest_dir/latest,dest_dir/previous
     current_meta,old_meta=current.with_suffix('.json'),old.with_suffix('.json')
+    journal=dest_dir/'.ledger-rotation.json'
+    known_sha=None
     try:
         check_cancel(cancel)
+        # A durable intent survives the gap between the two renames. Repair
+        # the previous sidecar from verified bytes before attempting a new rotation.
+        if journal.exists():
+            intent=json.loads(journal.read_text(encoding='utf8'))
+            target=intent.pop('_target',None)
+            if target and current.exists() and digest(current)==target['sha256']:
+                _json_put(target,dest_dir,current_meta.name,cancel)
+            if old.exists() and digest(old)==intent.get('sha256'):
+                _json_put(intent,dest_dir,old_meta.name,cancel)
+        if old.exists():
+            actual_old=digest(old)
+            previous_saved=json.loads(old_meta.read_text(encoding='utf8')) if old_meta.exists() else {}
+            if previous_saved.get('sha256')!=actual_old:
+                # Legacy interrupted rotations have no reliable revision proof.
+                _json_put(dict(sha256=actual_old,revision=None,unavailable=True,
+                               reason='上一版元数据不匹配，修订号不可核验'),dest_dir,old_meta.name,cancel)
+
         saved=json.loads(current_meta.read_text(encoding='utf8')) if current_meta.exists() else {}
+        known_sha=saved.get('sha256') if current.exists() else None
         actual=digest(current) if current.exists() else None
-        same_content=meta.get('content_sha256') and meta['content_sha256']==saved.get('content_sha256') and actual==saved.get('sha256')
-        if actual==expected or same_content:
+        if actual is not None:known_sha=actual
+        same_content=meta.get('epoch')==saved.get('epoch') and meta.get('content_sha256') and meta['content_sha256']==saved.get('content_sha256') and actual==saved.get('sha256')
+        if (actual==expected and meta.get('epoch')==saved.get('epoch')) or same_content:
             result=dict(meta,sha256=actual)
             _json_put(result,dest_dir,current_meta.name,cancel)
+            if journal.exists():check_cancel(cancel);journal.unlink()
             return result
         if current.exists():
             # os.replace removes only the older previous; current remains until replacement.
+            intent=dict(saved,sha256=actual)
+            if saved.get('sha256')!=actual:
+                intent.update(revision=None,unavailable=True,reason='台账已被外部修改，修订号不可核验')
+            _json_put(dict(intent,_target=dict(meta,sha256=expected)),dest_dir,journal.name,cancel)
             check_cancel(cancel);os.replace(current,old)
             if current_meta.exists():check_cancel(cancel);os.replace(current_meta,old_meta)
+            _json_put(intent,dest_dir,old_meta.name,cancel)
         check_cancel(cancel);os.replace(staged,current)
+        known_sha=expected
         result=dict(meta,sha256=expected)
         _json_put(result,dest_dir,current_meta.name,cancel)
+        if journal.exists():check_cancel(cancel);journal.unlink()
         return result
+    except OSError as exc:
+        if is_file_in_use(exc) and known_sha is not None:exc.ledger_sha256=known_sha
+        raise
     finally:
         if staged.exists():staged.unlink()
 

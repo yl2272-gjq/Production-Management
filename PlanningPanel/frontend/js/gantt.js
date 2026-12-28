@@ -649,7 +649,7 @@ function renderCustomGantt(ops, searchTerm) {
             if (op) {
                 const total = typeof formatMinutes === 'function'
                     ? formatMinutes(op.total_time) : (op.total_time + 'min');
-                const cf = lastConflictMap.has(op.id) ? ' ⚠冲突' : '';
+                const cf = lastConflictMap.has(op.id) ? ' 冲突' : '';
                 const wt = op.work_type || 'CNC';
                 tooltip.innerHTML =
                     `<strong>${op.machine_no}</strong> <span style="font-size:11px;">(${wt})</span> ${op.part_name || op.drawing_no}<br>` +
@@ -782,7 +782,7 @@ function updateGanttStats(assigned) {
     if (byType['钻床']) parts.push(`${byType['钻床']} 钻床`);
     if (parts.length) html += ` (${parts.join(', ')})`;
     if (lastConflictMap.size) {
-        html += ` &nbsp;|&nbsp; <span style="color:#d73a49;font-weight:600;">⚠ ${lastConflictMap.size} 处冲突</span>`;
+        html += ` &nbsp;|&nbsp; <span style="color:#d73a49;font-weight:600;">${lastConflictMap.size} 处冲突</span>`;
     }
     const el = document.getElementById('ganttStats'); if (el) el.innerHTML = html;
 
@@ -797,7 +797,7 @@ function updateGanttStats(assigned) {
     }
     let sh = '';
     if (ov.length) {
-        sh += `<div class="conflict-summary-item"><strong>🔄 同设备时间重叠 (${ov.length})</strong><ul>`;
+        sh += `<div class="conflict-summary-item"><strong>同设备时间重叠 (${ov.length})</strong><ul>`;
         for (const c of ov) {
             sh += `<li><b>${escapeHtml(c.self)}</b> ↔ <b>${escapeHtml(c.other)}</b> ` +
                   `<span style="color:#586069;">在 ${escapeHtml(c.machineNo)} 上重叠</span><br>` +
@@ -806,7 +806,7 @@ function updateGanttStats(assigned) {
         sh += '</ul></div>';
     }
     if (dv.length) {
-        sh += `<div class="conflict-summary-item"><strong>🔗 工序依赖违反 (${dv.length})</strong><ul>`;
+        sh += `<div class="conflict-summary-item"><strong>工序依赖违反 (${dv.length})</strong><ul>`;
         for (const c of dv) {
             sh += `<li>${escapeHtml(c.detail)}</li>`;
         }

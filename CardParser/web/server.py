@@ -33,18 +33,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 STATIC = os.path.join(HERE, "static")
 
-DEFAULT_CARD_DIR = r"E:\AIProjects\CNC\工艺流程卡"
-LIVE_DB = r"E:\AIProjects\CNC\PlanningPanel\data\scheduler.db"
-BACKUP_DIR = r"E:\AIProjects\CNC\PlanningPanel\排产数据备份"
-DEFAULT_OUT_DIR = os.path.join(ROOT, "output")
-DEFAULT_PORT = 8766
 CONFIG = get_config()
-if CONFIG:
-    DEFAULT_CARD_DIR = CONFIG['card_dir']
-    LIVE_DB = os.path.join(CONFIG['data_dir'], 'scheduler.db')
-    BACKUP_DIR = CONFIG['backup_dir']
-    DEFAULT_OUT_DIR = CONFIG['output_dir']
-    DEFAULT_PORT = CONFIG['port']
+DEFAULT_CARD_DIR = CONFIG['card_dir']
+LIVE_DB = os.path.join(CONFIG['data_dir'], 'scheduler.db')
+BACKUP_DIR = CONFIG['backup_dir']
+DEFAULT_OUT_DIR = CONFIG['output_dir']
+DEFAULT_PORT = CONFIG['port']
 
 _parser = run_pipeline      # 可注入（测试用 fake）
 _tasks = {}                 # task_id -> {phase, progress, done, error, data}（只保留最近一次）

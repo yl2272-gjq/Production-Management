@@ -4,6 +4,8 @@
 
 The project application source and local setup/build tools are in this repository and are also included in the evaluation ZIP. Use the exact source revision associated with the binary release, not an unrelated newer branch.
 
+The production-workflow source update uses the same dependency declarations. The links and binary source materials below correspond to the historical Windows evaluation package.
+
 PyMuPDF 1.28.2 source distribution:
 
 - Metadata: https://pypi.org/pypi/PyMuPDF/1.28.2/json
@@ -23,6 +25,8 @@ The prepared `Production-Management-v0.1.0-rc2-ThirdParty-Sources.zip` contains 
 Before publishing the binary release, verify source-archive availability and completeness, attach the corresponding source materials alongside the Windows ZIP, and keep them available to recipients. Merely adding LICENSE is not a substitute for fulfilling corresponding-source obligations. The Windows archive is an internal release candidate until the publication checklist in RELEASE_NOTES.md is complete.
 
 ## 简体中文
+
+生产流程源码更新沿用原依赖声明。下列第三方源码链接和二进制对应材料适用于历史 Windows 试用包。
 
 本仓库和试用包都包含项目自身源码及配置/构建工具。运行包必须对应明确的源码版本，不能拿不相关的新版本代替。
 

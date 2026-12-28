@@ -141,8 +141,8 @@
   },
   {
     "path": "CardParser/run.py",
-    "bytes_lf": 7549,
-    "sha256_lf": "4585373e27e49e8df922fd2bd3d808192822135a16d489f5f5722a49fe39f791"
+    "bytes_lf": 7404,
+    "sha256_lf": "aef20ea1213862caf4b19fb5c7a74ae952e86f8224535538b228dab013e5033f"
   },
   {
     "path": "CardParser/runtime_config.py",
@@ -171,8 +171,8 @@
   },
   {
     "path": "CardParser/web/server.py",
-    "bytes_lf": 30809,
-    "sha256_lf": "8c90b53fdebe034318e2438a188c6b87a4d42c296395e1b19545b82f2131f2a5"
+    "bytes_lf": 30525,
+    "sha256_lf": "b01e7968d786e1915cc9f3438467a68cf4130edff94e011e5e3d9077c68fe673"
   },
   {
     "path": "CardParser/web/static/app.js",
@@ -431,8 +431,8 @@
   },
   {
     "path": "INSTALL.md",
-    "bytes_lf": 5275,
-    "sha256_lf": "4c70c9d388668939ef3ad0eb05699625de9ec8a5dfad5990d76c5267d5f4a59d"
+    "bytes_lf": 8931,
+    "sha256_lf": "20f2ece0c536c592571ab329ee711641a170a68ba6cb2daa91d2ed1653e00787"
   },
   {
     "path": "LICENSE",
@@ -471,8 +471,8 @@
   },
   {
     "path": "PlanningPanel/backend/exchange_v1.py",
-    "bytes_lf": 13363,
-    "sha256_lf": "c03e4cf3639adccef0837e6733b2399b3160ebf13b779d8cabab9e4aaabf61d5"
+    "bytes_lf": 13666,
+    "sha256_lf": "8f715144625d6a8e6712c05315a656431fe8cc68acc56f33a5879ac5ecfb1178"
   },
   {
     "path": "PlanningPanel/backend/exchange_v2.py",
@@ -521,23 +521,23 @@
   },
   {
     "path": "PlanningPanel/backend/routers/tasks.py",
-    "bytes_lf": 30582,
-    "sha256_lf": "8367e2848371f32838fa53465e81c3cecab4a48c429108aac85e97e3e68020a9"
+    "bytes_lf": 30831,
+    "sha256_lf": "774aa38804d2559da618f79fc366ff428dd19305b00785089d4c4f84a98da28f"
   },
   {
     "path": "PlanningPanel/backend/routers/workhours.py",
-    "bytes_lf": 5645,
-    "sha256_lf": "bb54946a26a5953a76527ce8482f9912b13c44f2f7ed44d6cabbc2b0f7fd0db8"
+    "bytes_lf": 8281,
+    "sha256_lf": "4a9a50721c45aa187298f1ae41a66ef0d0c9672d8ebe7c37a84727d35ef11a02"
   },
   {
     "path": "PlanningPanel/backend/runtime_config.py",
-    "bytes_lf": 6909,
-    "sha256_lf": "39532ef71435d540baf65d031a59428351f69d6f15d180b87b2e9991f8e3f8a6"
+    "bytes_lf": 7805,
+    "sha256_lf": "06274c99f01ac462ee82da3f6c3e59f45be0ce70c44f164be03a0bbf61b236a7"
   },
   {
     "path": "PlanningPanel/backend/schemas.py",
-    "bytes_lf": 5707,
-    "sha256_lf": "034d67bff6136106b379b5007bc99ed243107438032441fa3cede9d890cda467"
+    "bytes_lf": 5740,
+    "sha256_lf": "00f0e53c823a3f196f4b0d923c498d5760f69fb55522b25a3989e0cdee629cdf"
   },
   {
     "path": "PlanningPanel/backend/services/__init__.py",
@@ -551,13 +551,13 @@
   },
   {
     "path": "PlanningPanel/backend/services/backup_service.py",
-    "bytes_lf": 15739,
-    "sha256_lf": "7f19852f06fb47b0267439da35aeaf238e14e90ef00a61dd5b46932c0f30e324"
+    "bytes_lf": 15797,
+    "sha256_lf": "a8d8a3ef83b611f40e1aba46893c548dacb1015c634bff28a51a7afe8fd58e0b"
   },
   {
     "path": "PlanningPanel/backend/services/card_import.py",
-    "bytes_lf": 28016,
-    "sha256_lf": "f416fdeb563b33f0c27d9466e80033b3cb8919e2f6d01b85cc88eb4a7576e2bb"
+    "bytes_lf": 33393,
+    "sha256_lf": "5c5131884abe09ee65088d94fbb3f7673b2156477672ddf400be70d14a580023"
   },
   {
     "path": "PlanningPanel/backend/services/catalog_baseline_migration.py",
@@ -581,8 +581,8 @@
   },
   {
     "path": "PlanningPanel/backend/services/jj_actuals.py",
-    "bytes_lf": 5029,
-    "sha256_lf": "87bc0dc8eccfe370e798c60e581b681a8adbfd0b8e1f2a9536ab2e78c209aea0"
+    "bytes_lf": 6999,
+    "sha256_lf": "ff129cb3f86d38bf9d3a7c7a58161c7bc6d8d9731de758526a3863216bd06ea1"
   },
   {
     "path": "PlanningPanel/backend/services/jj_exchange_rows.py",
@@ -596,33 +596,38 @@
   },
   {
     "path": "PlanningPanel/backend/services/ledger_changes.py",
-    "bytes_lf": 2213,
-    "sha256_lf": "319e843eb19b4980ef9f0b22a76b22ea1c00fb752c3017c6bf9dac49b20be326"
+    "bytes_lf": 3309,
+    "sha256_lf": "a2ebc1f56acc8ff7834fe52b8326228259784c71a38ce5c1333e395a38954fdf"
   },
   {
     "path": "PlanningPanel/backend/services/ledger_export.py",
-    "bytes_lf": 4184,
-    "sha256_lf": "37304f8744ec21c2f5b4699f3964cc697e3e57a48b783454386ed3be4d320546"
+    "bytes_lf": 4526,
+    "sha256_lf": "1d13522af2712d19371e1f04b0ff18eb0f3a1249e669a54ec6ea30f618268697"
   },
   {
     "path": "PlanningPanel/backend/services/ledger_mirror.py",
-    "bytes_lf": 10360,
-    "sha256_lf": "197538f26f70b091d52969dd4eca3a3dce453e45224f3a41e2ba35b143eb5a50"
+    "bytes_lf": 14186,
+    "sha256_lf": "3bec564220d406cce1ab5ce516525260baa9cfa89b0692022576f664339d00a1"
+  },
+  {
+    "path": "PlanningPanel/backend/services/ledger_reconcile.py",
+    "bytes_lf": 9216,
+    "sha256_lf": "661c8590a7c23ce42c002d37eb71023b749b9f94eff53aa7f87fb974b070ff1c"
   },
   {
     "path": "PlanningPanel/backend/services/migrations.py",
-    "bytes_lf": 49124,
-    "sha256_lf": "710f69472bf84eb44d7857eb1f60910853c287b8bb8847ec439623765279e599"
+    "bytes_lf": 49338,
+    "sha256_lf": "68e13c8225c83e4774af4921367ddba9fba5d6f6883d0e5ccd3dd6fc9ac4c489"
   },
   {
     "path": "PlanningPanel/backend/services/mirror_store.py",
-    "bytes_lf": 3842,
-    "sha256_lf": "a6b4a9d52e92044ce9dab834ece8ee13e72ca4e0e92f9957ff0d6523b55f05c3"
+    "bytes_lf": 7031,
+    "sha256_lf": "0f23081e66ad2217df3c50cbcb96948539621ab62ad98e7e8215ab3e2d926f0a"
   },
   {
     "path": "PlanningPanel/backend/services/plan_publication.py",
-    "bytes_lf": 38819,
-    "sha256_lf": "924f4e61d34623cd0ad99da809866904dc76129de3b0607d0c157718d22b6852"
+    "bytes_lf": 40723,
+    "sha256_lf": "7bde9fb920f51245a1e8f6fcf7d8d1819383f307798a55ce7256b7c56abad02d"
   },
   {
     "path": "PlanningPanel/backend/services/plan_recovery.py",
@@ -651,13 +656,13 @@
   },
   {
     "path": "PlanningPanel/backend/services/workhours_service.py",
-    "bytes_lf": 8344,
-    "sha256_lf": "b6b690e523e5faf3755d5ddc2633110e5640ba32109bfbedaf875ed2d427434b"
+    "bytes_lf": 8590,
+    "sha256_lf": "104bb0d75074531f3cbe83840bf06555287ad3cf1113cd8f6038f39eef63676e"
   },
   {
     "path": "PlanningPanel/backend/task_receive_core.py",
-    "bytes_lf": 8439,
-    "sha256_lf": "3920e7124f621c277702739d09d065dfc8d5e30b7c3ff34106f79ce64f8fe692"
+    "bytes_lf": 8754,
+    "sha256_lf": "aff4b0988f05cb61ae524541e1eb24ab63581c208006cb74b135f70b9bb33d69"
   },
   {
     "path": "PlanningPanel/backend/utils/__init__.py",
@@ -686,13 +691,13 @@
   },
   {
     "path": "PlanningPanel/frontend/css/style.css",
-    "bytes_lf": 32188,
-    "sha256_lf": "93f123ccc32fe5206e709e04ad5771c00ca9ff784bac2cf53b19b23a47fe3e75"
+    "bytes_lf": 32521,
+    "sha256_lf": "21f75a326d420dd36f1ece4332e8740715924995b356822f348bae097e32c8b8"
   },
   {
     "path": "PlanningPanel/frontend/index.html",
-    "bytes_lf": 26085,
-    "sha256_lf": "21a2a6b9f9199ff3f269a8b51a5d1d9932df5cb1a343340dec9829c86fa31398"
+    "bytes_lf": 25908,
+    "sha256_lf": "a1363d9edd4a390a73e08f9b28f309760fac6ab67a265920cf47052d3f98cbdc"
   },
   {
     "path": "PlanningPanel/frontend/js/api.js",
@@ -701,18 +706,18 @@
   },
   {
     "path": "PlanningPanel/frontend/js/gantt.js",
-    "bytes_lf": 35802,
-    "sha256_lf": "604f28c70f5bd03834cf08266af192c8e765a3556489aab3241c04d6d6fb148f"
+    "bytes_lf": 35785,
+    "sha256_lf": "243c038df9abb9b25fa61e9f41421437e783887531e11c3a232cbb62282b8627"
   },
   {
     "path": "PlanningPanel/frontend/js/index.js",
-    "bytes_lf": 105768,
-    "sha256_lf": "57e6e22b188afeb66b3f81f49b0793ca19c0b405fd27ad86a331a137a0185ff3"
+    "bytes_lf": 108279,
+    "sha256_lf": "d905e2a9ebd90715f127835c0dadb2492d25a6559a1d41ba4c0afd055b4646a2"
   },
   {
     "path": "PlanningPanel/frontend/js/plan-management.js",
-    "bytes_lf": 13351,
-    "sha256_lf": "caae0adce65a9eff9c95076807b40e1a079f5c1245d7680d2e13b6ae7d789c29"
+    "bytes_lf": 13345,
+    "sha256_lf": "67644586bcd41116a2ee023c5890619d3dd1c0a94d06074182a4661873e5b99e"
   },
   {
     "path": "PlanningPanel/frontend/js/plan-recovery.js",
@@ -721,13 +726,13 @@
   },
   {
     "path": "PlanningPanel/frontend/js/workhours.js",
-    "bytes_lf": 22857,
-    "sha256_lf": "2947397ef4750945bd297a70b92484bdb675e7900ab713876e24b26ea32f6645"
+    "bytes_lf": 26843,
+    "sha256_lf": "3f8191703938f2106f38e0b05e3d09dec7309fc37c6f8e445feabafecfd064e2"
   },
   {
     "path": "PlanningPanel/frontend/workhours.html",
-    "bytes_lf": 7006,
-    "sha256_lf": "50408912bb0b05774c61e181119583b2635e39b223d07e64c7053dcee8eee41b"
+    "bytes_lf": 6971,
+    "sha256_lf": "f9f7b47d18ed6e429b4792ab065fe106632986c381b715dcd66fbf98209ab801"
   },
   {
     "path": "PlanningPanel/launch.py",
@@ -761,13 +766,13 @@
   },
   {
     "path": "README.md",
-    "bytes_lf": 8936,
-    "sha256_lf": "b398fa2117d4833fd2c975855f74428ba5c24911e64432e29b86b4260dba3ff2"
+    "bytes_lf": 11083,
+    "sha256_lf": "ca7938cfad1eda3c674f6a4eb99b50858dff3c407347e5b2a3cd34ba8e546e08"
   },
   {
     "path": "RELEASE_NOTES.md",
-    "bytes_lf": 3018,
-    "sha256_lf": "b000a4326f485cf5dbbcee6fd99ac7244f83ed748a8b0b927a00421be9c34fd2"
+    "bytes_lf": 5992,
+    "sha256_lf": "66a13ae7368f986fb14a3f549ddba3a42148da37d832bb2bac03e75d35ef5586"
   },
   {
     "path": "ReportPanel/backend/__init__.py",
@@ -786,8 +791,8 @@
   },
   {
     "path": "ReportPanel/backend/database.py",
-    "bytes_lf": 25186,
-    "sha256_lf": "9c44a78e425d7c0f8c6e632eb8e20ade8ba88bf614818f71dbfc69da45da2083"
+    "bytes_lf": 24581,
+    "sha256_lf": "6ede4fd97d9f5661763ba15b400bbbba306ff9c0df6749d52dc4349d5401c21f"
   },
   {
     "path": "ReportPanel/backend/exchange_v1.py",
@@ -966,8 +971,8 @@
   },
   {
     "path": "ReportPanel/frontend/js/app.js",
-    "bytes_lf": 58021,
-    "sha256_lf": "d093532e4018b993a52447e85d5693d06084ef058112297c12fd54a9729287ad"
+    "bytes_lf": 57980,
+    "sha256_lf": "4cdabe7a6f903cafb6b2989d5720b155f9cec8bb72ddc7f95af0f6971822ea90"
   },
   {
     "path": "ReportPanel/frontend/js/settings.js",
@@ -1011,8 +1016,8 @@
   },
   {
     "path": "SOURCE_AVAILABILITY.md",
-    "bytes_lf": 3203,
-    "sha256_lf": "e1fcd8c524567067734408a8d54acfda3597bd383b024683a9e683d0422971df"
+    "bytes_lf": 3519,
+    "sha256_lf": "11587d5d2ffc705a91c3f8443a8761fbcd3634ad14529e800214b839893ff064"
   },
   {
     "path": "THIRD_PARTY_NOTICES.md",
@@ -1031,8 +1036,8 @@
   },
   {
     "path": "config-samples/PlanningPanel.json",
-    "bytes_lf": 717,
-    "sha256_lf": "93c55c678fc02b65f0933cc750d3f26e424dd6de28828f7b78f3438bb214ff93"
+    "bytes_lf": 746,
+    "sha256_lf": "c7943e24080d9f6ed06f2bf7e8703bc33a45de9f3d355c2e0db84b26a5089a9c"
   },
   {
     "path": "config-samples/ReportPanel.json",
@@ -1055,6 +1060,36 @@
     "sha256_lf": "8d7aeba221b79fef6a0c15c92c402c6362bf2734783130cf32b3bcfc2e7dcedb"
   },
   {
+    "path": "tests/card_test_utils.py",
+    "bytes_lf": 6238,
+    "sha256_lf": "f79a082d1c7aed4fe1b9a55b8c2768f61aa59dcb22df48b7ad71ae62f97e0edf"
+  },
+  {
+    "path": "tests/test_planning_hours_fill.py",
+    "bytes_lf": 23047,
+    "sha256_lf": "ebed1a0185c9ed3bea79b8097f12182393985e316a66ef81dc1a2e36736f79cc"
+  },
+  {
+    "path": "tests/test_planning_ledger_format.py",
+    "bytes_lf": 3758,
+    "sha256_lf": "cb83a45fa12c8856aeb95c424d672e3ba9696dd4dbd0d085de63454851c68d68"
+  },
+  {
+    "path": "tests/test_planning_scheduling.py",
+    "bytes_lf": 9835,
+    "sha256_lf": "4143cdeacb7f4af374c5cf61a9120d9175a7ed4c07ee9c0653b9f2aa3684f14d"
+  },
+  {
+    "path": "tests/test_planning_search.py",
+    "bytes_lf": 7497,
+    "sha256_lf": "90f3f0e8cf0e42629436a6eb4572be7c62c1da04b78a963ef88ea290a81f8554"
+  },
+  {
+    "path": "tests/test_planning_workhours.py",
+    "bytes_lf": 18981,
+    "sha256_lf": "524c8a70c5c66073c7a2e55cf069146a395a68bc45459cbefdca6d40b0fc3156"
+  },
+  {
     "path": "tests/test_public_build.py",
     "bytes_lf": 1792,
     "sha256_lf": "6193b3a5afe740ef5e1e70b7a1d6428634a6cd63e960ae714b9ab8696d89edc7"
@@ -1073,6 +1108,11 @@
     "path": "tools/build_public_release.py",
     "bytes_lf": 4576,
     "sha256_lf": "efe3e2a1bf541bd71ef1bd7c4b76d656df8bc363519ad3f7fcf2be3dc253ffe5"
+  },
+  {
+    "path": "tools/demo_workflows.py",
+    "bytes_lf": 11473,
+    "sha256_lf": "6c4768f87cd5a4e9ae3ea0f2fe2ae1b26c2bdea488878a8415761e1f3ee84cbd"
   },
   {
     "path": "tools/inventory_dependencies.py",

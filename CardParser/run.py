@@ -14,14 +14,10 @@ import logging
 from logging.handlers import RotatingFileHandler
 from errors import classify_error
 
-from db import latest_backup
 from pipeline import run_pipeline, write_outputs
 from runtime_config import get_config, require_isolated_path, require_access_path, require_registry_path, require_output_directory
 
-BACKUP_DIR = r"E:\AIProjects\CNC\PlanningPanel\排产数据备份"
 CONFIG = get_config() if 'CNC_CONFIG' in os.environ else None
-if CONFIG:
-    BACKUP_DIR = CONFIG['backup_dir']
 
 
 def collect_cards(args):
