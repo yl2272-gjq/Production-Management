@@ -1247,6 +1247,9 @@ tr.time-inverted td select {
 #planManager fieldset, #recoveryPanel fieldset {min-width:0;max-width:100%;}
 #planManager label, #recoveryPanel label {display:block;margin:8px 0;}
 #planManager input[type=checkbox], #recoveryPanel input[type=checkbox] {width:18px;height:18px;min-height:18px;padding:0;vertical-align:middle;margin-right:6px;}
+#batchHoursForm input[type=checkbox] {width:18px;height:18px;min-height:18px;padding:0;vertical-align:middle;margin-right:6px;}
+#importStatus input[type=checkbox] {width:18px;height:18px;min-height:18px;padding:0;vertical-align:middle;margin-right:6px;}
+#importStatus pre{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;}
 #opsTableBody td:nth-child(5) {min-width:200px;}
 #opsTableBody td:nth-child(10),#whTableBody td:nth-child(7) {min-width:260px;}
 #cardTasksBody td:first-child {min-width:240px;}

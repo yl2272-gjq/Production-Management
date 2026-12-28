@@ -104,7 +104,7 @@ async function savePlanAction(){
  if(planActionBusy||!planActionPreview||!planActionGate)return;
  const preview=planActionPreview,request=planActionRequest,retry=planActionRetry;planActionBusy=true;planActionAvailability();
  try{
-  if(!retry && !await CncUI.confirm(`${planActionLabels[preview.action]}：明确处理 ${preview.eligible.length} 项，跳过 ${preview.skipped.length} 项。当前设备与时间撤下；历史及实际报工保留。恢复只回待排产。`,planActionLabels[preview.action]))return;
+  if(!retry && !await CncUI.confirm(`${planActionLabels[preview.action]}：明确处理 ${preview.eligible.length} 项，跳过 ${preview.skipped.length} 项。当前设备和时间撤下；已报工数量保留。恢复只回待排产。`,planActionLabels[preview.action]))return;
   const result=await apiPost('/tasks/plan-actions/apply',{preview_id:preview.preview_id,request_id:request});
   planActionRetry=false;planActionPreview=null;planManagerStatus(`已保存：${planActionLabels[result.action]} ${result.applied.length} 项，跳过 ${result.skipped.length} 项。计划会在几秒后自动发布到看板。`);
   await loadOperations();

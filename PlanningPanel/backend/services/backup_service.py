@@ -161,7 +161,7 @@ def _create_backup(daily_date=None) -> Optional[dict]:
         if not validate_db_file(dest_path):raise ValueError('当天日备份损坏，保留文件并停止轮换')
         return dict(filename=filename,path=dest_path,size=os.path.getsize(dest_path),unchanged=True)
 
-    backup_database(DB_PATH, dest_path)
+    backup_database(DB_PATH, dest_path, live_source=True)
 
     # Update last backup time in config
     set_config("last_backup_at", datetime.now().strftime("%Y-%m-%dT%H-%M-%S"))
@@ -339,7 +339,8 @@ def get_backup_status() -> dict:
     last_at = get_config("last_backup_at") or ""
     last_file = get_config("last_backup_file") or ""
     binding=_runtime_binding()
-    errors=[value for value in _runtime_errors.values() if value['binding']==binding]
+    runtime_errors=_runtime_errors.copy()
+    errors=[value for value in runtime_errors.values() if value['binding']==binding]
 
     return {
         "backup_dir": backup_dir,
@@ -349,7 +350,7 @@ def get_backup_status() -> dict:
         "last_backup_file": last_file,
         "file_count": len(files),
         "runtime_error": '；'.join(value['error'] for value in errors) or None,
-        "runtime_error_stages": [stage for stage,value in _runtime_errors.items() if value['binding']==binding],
+        "runtime_error_stages": [stage for stage,value in runtime_errors.items() if value['binding']==binding],
         "runtime_last_failure_at": max((value['at'] for value in errors),default=None),
         "cleanup_error": _safe_error(get_config('backup_cleanup_error')) if get_config('backup_cleanup_error') else None,
         "backup_error": _safe_error(get_config('backup_error')) if get_config('backup_error') else None,

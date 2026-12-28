@@ -64,6 +64,8 @@ _MANUAL_REQUIRED={'part_no':'零件号','op_no':'工序号','part_name':'零件�
 
 
 def _validate_manual_row(db,row,own_id=None):
+    if row.get('work_type') not in ('CNC','铣床','钻床'):
+        raise ValueError('加工类型必须是 CNC / 铣床 / 钻床')
     missing=[label+'不能为空' for field,label in _MANUAL_REQUIRED.items()
              if row.get(field) is None or not str(row[field]).strip()]
     if missing:raise ValueError('、'.join(missing))
@@ -117,32 +119,38 @@ def list_work_hours(
         return {"items": items, "total": total, "page": page, "page_size": page_size}
 
 
+def insert_ledger_row(db, data: dict, source: dict) -> dict:
+    """Insert and audit one work hour record in the caller's transaction."""
+    work_type = data.get("work_type", "CNC")
+    _validate_manual_row(db, dict(data, work_type=work_type))
+    cursor = db.execute(
+        """INSERT INTO work_hours (product_no, part_no, part_name, op_no, op_content,
+           prep_time, process_time, setup_time, parts_per_fixture, work_type)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (
+            data.get("product_no") or "",
+            normalize_key(data["part_no"]) if data.get("part_no") else "",
+            normalize_text(data.get("part_name", "") or ""),
+            str(data["op_no"]),
+            normalize_text(data.get("op_content", "") or ""),
+            data.get("prep_time", 0),
+            data.get("process_time", 0),
+            data.get("setup_time", 0),
+            data.get("parts_per_fixture", 1),
+            work_type,
+        ),
+    )
+    row = dict(db.execute("SELECT * FROM work_hours WHERE id = ?", (cursor.lastrowid,)).fetchone())
+    record_batch(db, 'manual_create', source, [], [row])
+    hours_changed(db)
+    return row
+
+
 def create_work_hour(data: dict) -> dict:
     """Insert a new work hour record."""
     with get_db() as db:
         db.execute('BEGIN IMMEDIATE')
-        _validate_manual_row(db,dict(data,work_type=data.get('work_type','CNC')))
-        cursor = db.execute(
-            """INSERT INTO work_hours (product_no, part_no, part_name, op_no, op_content,
-               prep_time, process_time, setup_time, parts_per_fixture, work_type)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                data.get("product_no") or "",
-                normalize_key(data["part_no"]) if data.get("part_no") else "",
-                normalize_text(data.get("part_name", "") or ""),
-                str(data["op_no"]),
-                normalize_text(data.get("op_content", "") or ""),
-                data.get("prep_time", 0),
-                data.get("process_time", 0),
-                data.get("setup_time", 0),
-                data.get("parts_per_fixture", 1),
-                data.get("work_type", "CNC"),
-            ),
-        )
-        row = db.execute("SELECT * FROM work_hours WHERE id = ?", (cursor.lastrowid,)).fetchone()
-        record_batch(db,'manual_create',{'page':'workhours'},[],[dict(row)])
-        hours_changed(db)
-        return dict(row)
+        return insert_ledger_row(db, data, {'page': 'workhours'})
 
 
 def update_work_hour(wh_id: int, data: dict) -> Optional[dict]:

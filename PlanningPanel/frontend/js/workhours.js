@@ -34,7 +34,7 @@ async function loadWorkHours() {
         renderPagination(data);
     } catch (err) {
         if(sequence!==workhoursRequestSequence)return;
-        showMessage('error', '加载失败: ' + err.message);
+        showMessage('error', '读取失败：' + err.message);
     }
 }
 
@@ -53,8 +53,7 @@ function renderTable(items) {
     if (!items || items.length === 0) {
         tbody.innerHTML = `<tr><td colspan="12">
             <div class="empty-state">
-                <p style="font-size:32px;">⏱</p>
-                <p>${document.getElementById('searchInput').value.trim() ? '没有匹配的工时记录，请调整或清空搜索条件' : '暂无工时数据，请导入或新增记录'}</p>
+                <p>${document.getElementById('searchInput').value.trim() ? '没找到，换个关键词或清空搜索' : '台账是空的，可以从 Excel 导入，或者点“新增”'}</p>
             </div>
         </td></tr>`;
         return;
@@ -85,9 +84,9 @@ function renderTable(items) {
                 ${wh.setup_time}
             </td>
             <td class="num">${wh.parts_per_fixture || 1}</td>
-            <td>
-                <button class="btn btn-sm" onclick="showEditDialog(${wh.id})" title="编辑">✏</button>
-                <button class="btn btn-sm btn-danger" onclick="deleteWorkHour(${wh.id})" title="删除">🗑</button>
+            <td style="white-space:nowrap">
+                <button class="btn btn-sm" onclick="showEditDialog(${wh.id})" title="编辑">修改</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteWorkHour(${wh.id})" title="删除">删除</button>
             </td>
         </tr>`;
     }).join('');
@@ -138,10 +137,10 @@ async function finishInlineEdit(id, field, input, fallback) {
 
     try {
         await apiPut(`/workhours/${id}`, { [field]: value });
-        showMessage('success', '已更新');
+        showMessage('success', '已保存');
         loadWorkHours();
     } catch (err) {
-        showMessage('error', '更新失败: ' + err.message);
+        showMessage('error', '保存失败：' + err.message);
         loadWorkHours();
     }
 }
@@ -151,7 +150,7 @@ function showAddDialog() {
     document.getElementById('workHourFormError').hidden=true;
     document.getElementById('workHourFormError').textContent='';
     editingId = null;
-    document.getElementById('editDialogTitle').textContent = '新增工时记录';
+    document.getElementById('editDialogTitle').textContent = '新增工时';
     document.getElementById('editProductNo').value = '';
     document.getElementById('editPartNo').value = '';
     document.getElementById('editPartName').value = '';
@@ -173,11 +172,11 @@ async function showEditDialog(id) {
     try {
         const wh = await apiGet(`/workhours/${id}`);
         if (!wh) {
-            showMessage('error', '记录未找到');
+            showMessage('error', '这条记录已经不在了，请刷新');
             return;
         }
         editingId = id;
-        document.getElementById('editDialogTitle').textContent = '编辑工时记录';
+        document.getElementById('editDialogTitle').textContent = '修改工时';
         document.getElementById('editProductNo').value = wh.product_no || '';
         document.getElementById('editPartNo').value = wh.part_no || '';
         document.getElementById('editPartName').value = wh.part_name || '';
@@ -191,7 +190,7 @@ async function showEditDialog(id) {
         document.getElementById('editSaveBtn').textContent = '保存';
         document.getElementById('editDialog').style.display = 'flex';
     } catch (err) {
-        showMessage('error', '加载记录失败: ' + err.message);
+        showMessage('error', '读取失败：' + err.message);
     }
 }
 
@@ -226,16 +225,16 @@ async function saveWorkHour() {
     try {
         if (editingId) {
             await apiPut(`/workhours/${editingId}`, data);
-            showMessage('success', '工时记录已更新（仅影响后续新导入的任务）');
+            showMessage('success', '已保存，已经排进计划的工序不受影响');
         } else {
             await apiPost('/workhours/', data);
-            showMessage('success', '工时记录已新增');
+            showMessage('success', '已新增');
         }
         closeEditDialog();
         loadWorkHours();
     } catch (err) {
         error.textContent=err.message;error.hidden=false;
-        showMessage('error', '保存失败: ' + err.message);
+        showMessage('error', '保存失败：' + err.message);
     }
 }
 
@@ -243,24 +242,82 @@ async function saveWorkHour() {
 function deleteWorkHour(id) {
     showConfirm(
         '确认删除',
-        '确定要删除此工时记录吗？已导入的排产数据不受影响（工时快照机制）。',
+        '删除这条工时？已经排进计划的工序不受影响。',
         async () => {
             try {
                 await apiDelete(`/workhours/${id}`);
-                showMessage('success', '工时记录已删除（已排产零件的工时不受影响）');
+                showMessage('success', '已删除，已经排进计划的工序不受影响');
                 loadWorkHours();
             } catch (err) {
-                showMessage('error', '删除失败: ' + err.message);
+                showMessage('error', '删除失败：' + err.message);
             }
         }
     );
+}
+
+async function downloadWorkHoursXlsx(endpoint, filename, fallbackError) {
+    const response = await fetch(endpoint);
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.detail || response.statusText || fallbackError);
+    }
+    const disposition = response.headers.get('Content-Disposition') || '';
+    const encodedName = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+    const link = document.createElement('a');
+    link.download = encodedName ? decodeURIComponent(encodedName[1]) : filename;
+    link.href = URL.createObjectURL(await response.blob());
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(link.href);
+}
+
+async function exportWorkHours() {
+    const button = document.getElementById('exportWorkHoursButton');
+    if (button.disabled) return;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = '正在导出…';
+    try {
+        await downloadWorkHoursXlsx('/api/workhours/export/xlsx', '工时台账.xlsx', '导出失败');
+    } catch (error) {
+        showMessage('error', error.message);
+    } finally {
+        button.textContent = label;
+        button.disabled = false;
+    }
+}
+
+function addReconcileDownload(status, previewId) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn';
+    button.textContent = '下载核对结果';
+    const feedback = document.createElement('div');
+    feedback.className = 'alert alert-error';
+    feedback.setAttribute('role', 'alert');
+    feedback.hidden = true;
+    button.onclick = async () => {
+        button.disabled = true;
+        feedback.hidden = true;
+        try {
+            await downloadWorkHoursXlsx(`/api/workhours/import/${encodeURIComponent(previewId)}/reconcile`,
+                '台账核对.xlsx', '下载核对结果失败');
+        } catch (error) {
+            feedback.textContent = error.message;
+            feedback.hidden = false;
+        } finally {
+            button.disabled = false;
+        }
+    };
+    status.prepend(button, feedback);
 }
 
 // ── Import (append) ────────────────────────────────
 function showImportDialog(mode = 'append') {
     if (importBusy) return;
     importMode = mode;
-    document.getElementById('importDialogTitle').textContent = mode === 'initialize' ? '选择文件初始化工时台账' : '批量导入工时（追加）';
+    document.getElementById('importDialogTitle').textContent = mode === 'initialize' ? '用 Excel 重建台账' : '从 Excel 追加工时';
     importPreview = null;
     document.getElementById('importStatus').innerHTML = '';
     document.getElementById('importFileInput').value = '';
@@ -283,6 +340,47 @@ function handleImportDrop(event) {
 function handleImportSelected(input) {
     const file = input.files[0];
     if (file) doImport(file);
+}
+
+function formatDiagnosticRows(rows) {
+    const sorted = [...new Set(rows)].sort((a, b) => a - b);
+    const ranges = [];
+    for (let start = 0; start < sorted.length;) {
+        let end = start;
+        while (sorted[end + 1] === sorted[end] + 1) end++;
+        ranges.push(end - start >= 2
+            ? `${sorted[start]}—${sorted[end]}`
+            : sorted.slice(start, end + 1).join(','));
+        start = end + 1;
+    }
+    return ranges.join(',');
+}
+
+function diagnosticSummary(d) {
+    const operationConflict = d.code === 'operation_name_conflict';
+    const nameField = operationConflict ? 'op_content' : d.code === 'part_name_conflict' ? 'part_name' : null;
+    const groups = new Map();
+    for (const source of d.sources.length ? d.sources : [d]) {
+        if (!source.sheet) continue;
+        if (!groups.has(source.sheet)) groups.set(source.sheet, new Map());
+        const names = groups.get(source.sheet);
+        const name = nameField ? source.row?.[nameField] ?? '' : '';
+        if (!names.has(name)) names.set(name, []);
+        for (const row of source.rows) names.get(name).push(row);
+    }
+    if (!groups.size) return d.message;
+
+    const knownSheets = ['CNC工时', '铣床工时', '钻床工时'];
+    const sheets = [...knownSheets.filter(sheet => groups.has(sheet)),
+        ...[...groups.keys()].filter(sheet => !knownSheets.includes(sheet))];
+    const details = sheets.map(sheet => {
+        const names = [...groups.get(sheet)].sort((a, b) => Math.min(...a[1]) - Math.min(...b[1]));
+        return names.map(([name, rows], index) =>
+            `${index === 0 ? sheet + ' ' : ''}行 ${formatDiagnosticRows(rows)}${nameField ? `“${name}”` : ''}`
+        ).join('；');
+    }).join('；');
+    const identity = nameField ? `${d.part_no}${operationConflict ? ` 工序 ${d.op_no}` : ''}：` : '';
+    return `${d.message} · ${identity}${details}`;
 }
 
 async function doImport(file) {
@@ -326,11 +424,12 @@ async function doImport(file) {
         html += '<p>'+result.sheets.map(s=>escapeHtml(`${s.sheet}：${({read:'读取',missing:'缺少，跳过',unknown:'未知，跳过',invalid:'缺少必需列，不读取'})[s.status]} ${s.count}条`)).join('；')+'</p>';
         html += result.sheets.filter(s=>s.optional_columns?.length).map(s=>'<p>'+escapeHtml(s.sheet+'：另读取 '+s.optional_columns.join('、'))+'</p>').join('');
         const contents=row=>Object.entries(labels).map(([f,label])=>`${label}：${row?.[f] ?? '空'}`).join('；');
-        if (result.diagnostics.length) html += '<div class="alert alert-error">'+result.diagnostics.map(d=>`<details><summary>${escapeHtml(d.message)} · ${escapeHtml(d.sheet || '')} 行 ${d.rows.join(',')}${d.local_ids ? ' · 本地ID '+d.local_ids.join(',') : ''}</summary><pre>${escapeHtml(d.sources.map(s=>`${s.sheet} 行 ${s.rows.join(',')}：${contents(s.row)}`).join('\n'))}${d.local_rows ? '\n'+escapeHtml(d.local_rows.map(r=>`本地 #${r.id}：${contents(r)}`).join('\n')) : ''}</pre></details>`).join('')+'</div>';
+        if (result.diagnostics.length) html += '<div class="alert alert-error">'+result.diagnostics.map(d=>`<details><summary>${escapeHtml(diagnosticSummary(d))}${d.local_ids ? ' · 本地ID '+d.local_ids.join(',') : ''}</summary><pre>${escapeHtml(d.sources.map(s=>`${s.sheet} 行 ${s.rows.join(',')}：${contents(s.row)}`).join('\n'))}${d.local_rows ? '\n'+escapeHtml(d.local_rows.map(r=>`本地 #${r.id}：${contents(r)}`).join('\n')) : ''}</pre></details>`).join('')+'</div>';
         if (result.absent.length) html += `<details><summary>旧台账有 ${result.absent.length} 条在本次文件未出现；追加时保留，请核查或初始化</summary><pre>${escapeHtml(result.absent.map(r=>`${r.part_no} / ${r.part_name} / ${r.op_no} / ${r.op_content} / ${r.work_type} / #${r.id}`).join('\n'))}</pre></details>`;
         if (importMode === 'initialize') html += `<p>整体替换 ${result.impact.old_count} 条旧台账，重建约 ${result.impact.replacement_count} 条。旧类型：${escapeHtml(JSON.stringify(result.impact.old_types))}；文件缺少旧类型：${escapeHtml(result.impact.missing_types.join('、') || '无')}。历史来源归档，已排产快照保持不动。</p>`;
         if(result.zero_hours_warning?.length)html+='<div class="alert alert-warning">'+result.zero_hours_warning.map(w=>escapeHtml(w.message)).join('<br>')+'</div><label><input type="checkbox" id="acknowledgeZeroHours">我已确认</label>';
         status.innerHTML = html;
+        if (result.mode === 'append') addReconcileDownload(status, result.preview_id);
         if (result.new.length || result.conflicts.length || result.input_conflicts.length || importMode==='initialize' && result.same.length) {
             const button=document.createElement('button');button.type='button';button.className='btn btn-primary';button.textContent=importMode === 'initialize' ? '备份并确认初始化' : '应用新增及勾选覆盖';
             const validationBlocked=importMode==='initialize'&&!result.can_initialize;

@@ -1,6 +1,6 @@
 /**
  * 扫码交检页逻辑。
- * 界面与交互逐项对照已验收 demo（E:\AIProjects\CNC\扫码报工demo\index.html），
+ * 扫码报工页面的输入、确认和状态反馈。
  * 去脚手架（无模拟扫码/看板演示/演示种子/localStorage 数据层/跨标签页同步；设置页占位）。
  * 数据全部走后端 API（唯一契约 backend/API.md）。
  * 会话存 sessionStorage：每个标签页独立 = 每把扫码枪「当班」从各自登录开始算。

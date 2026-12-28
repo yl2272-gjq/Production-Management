@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>工时管理 — 机加车间排产工具</title>
+<title>工时台账 — 机加车间排产工具</title>
 <link rel="stylesheet" href="css/style.css?v=r606-20261009">
 <link rel="stylesheet" href="css/industrial.css?v=r606-20261009">
 </head>
@@ -11,10 +11,10 @@
 
 <!-- ── Header ────────────────────────────── -->
 <header class="app-header ui-head">
-  <h1>⏱ 工时数据库维护</h1>
+  <h1>工时台账</h1>
   <nav>
-    <a href="/" class="btn">📋 工序列表</a>
-    <a href="/workhours.html" class="btn btn-primary">⏱ 工时管理</a>
+    <a href="/" class="btn">排产</a>
+    <a href="/workhours.html" class="btn btn-primary">工时台账</a>
   </nav>
 </header>
 
@@ -22,11 +22,12 @@
 
   <!-- ── Toolbar ─────────────────────────── -->
   <div class="toolbar">
-    <button class="btn btn-primary" onclick="showAddDialog()">➕ 新增记录</button>
-    <button class="btn btn-success" onclick="seedFromDefault()">📥 选择文件初始化</button>
-    <button class="btn btn-primary" onclick="showImportDialog()">📤 批量追加</button>
+    <button class="btn btn-primary" onclick="showAddDialog()">新增</button>
+    <button class="btn btn-success" onclick="seedFromDefault()">用 Excel 重建台账</button>
+    <button class="btn btn-primary" onclick="showImportDialog()">从 Excel 追加</button>
+    <button class="btn" id="exportWorkHoursButton" onclick="exportWorkHours()">导出 Excel</button>
     <input type="text" class="search-box" id="searchInput"
-           placeholder="搜索零件号 / 零件名 / 产品号...">
+           placeholder="搜零件号、零件名或产品号">
   </div>
 
   <!-- ── Messages ────────────────────────── -->
@@ -42,20 +43,19 @@
           <th>零件号</th>
           <th>零件名</th>
           <th style="width:70px">工序号</th>
-          <th style="width:60px">工种</th>
+          <th style="width:60px">加工类型</th>
           <th>工序内容</th>
-          <th style="width:100px">准备时间</th>
+          <th style="width:100px">准备工时</th>
           <th style="width:100px">工序工时</th>
           <th style="width:100px">装夹工时</th>
           <th style="width:85px">一板几件</th>
-          <th style="width:80px">操作</th>
+          <th style="width:108px">操作</th>
         </tr>
       </thead>
       <tbody id="whTableBody">
         <tr><td colspan="12">
           <div class="empty-state">
-            <p style="font-size:32px;">⏱</p>
-            <p>暂无工时数据，请初始化或新增记录</p>
+            <p>台账是空的，可以从 Excel 导入，或者点“新增”</p>
           </div>
         </td></tr>
       </tbody>
@@ -70,7 +70,7 @@
 <!-- ── Add/Edit Dialog ───────────────────── -->
 <div class="modal-overlay" id="editDialog" style="display:none">
   <div class="modal">
-    <h2 id="editDialogTitle">新增工时记录</h2>
+    <h2 id="editDialogTitle">新增工时</h2>
     <p id="workHourFormError" class="alert alert-error" role="alert" hidden></p>
     <div class="form-group">
       <label>产品号</label>
@@ -93,7 +93,7 @@
       <input type="text" id="editOpContent" placeholder="如 精加工外形">
     </div>
     <div class="form-group">
-      <label>工种</label>
+      <label>加工类型</label>
       <select id="editWorkType">
         <option value="CNC">CNC</option>
         <option value="铣床">铣床</option>
@@ -102,15 +102,15 @@
     </div>
     <div style="display: flex; gap: 12px;">
       <div class="form-group" style="flex:1">
-        <label>准备时间 (min)</label>
+        <label>准备工时（分钟）</label>
         <input type="number" step="0.1" id="editPrepTime" value="0">
       </div>
       <div class="form-group" style="flex:1">
-        <label>工序工时 (min)</label>
+        <label>工序工时（分钟）</label>
         <input type="number" step="0.1" id="editProcessTime" value="0">
       </div>
       <div class="form-group" style="flex:1">
-        <label>装夹工时 (min)</label>
+        <label>装夹工时（分钟）</label>
         <input type="number" step="0.1" id="editSetupTime" value="0">
       </div>
     </div>
@@ -128,18 +128,17 @@
 <!-- ── Import Dialog ──────────────────────── -->
 <div class="modal-overlay" id="importDialog" style="display:none">
   <div class="modal">
-    <h2 id="importDialogTitle">📤 批量导入工时（追加）</h2>
+    <h2 id="importDialogTitle">从 Excel 追加工时</h2>
     <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px">
-      Excel 格式与机加车间工时台账.xlsx 的 Sheet 相同：产品号 | 零件号 | 零件名 | 工序号 | 工序内容 | 准备时间 | 工序工时 | 装夹工时 | 一板几件 | 工种<br>
-        图号与零件名一致后，按类型和工序号区分；不同号同名分别保留。普通导入跳过问题行，初始化须全部校验通过、备份并确认。请在Excel中维护名称和整组工时。
+      Excel 按《机加车间工时台账.xlsx》的格式：分“CNC工时”“铣床工时”“钻床工时”三张表，加工类型看表名。<br>
+      同一零件号、工序号、加工类型只能有一条。追加时跳过有问题的行；用 Excel 重建台账时，所有行都要检查通过，并且会先备份、再请你确认。名称和工时请在 Excel 里改好再导入。
     </p>
     <div class="upload-zone" id="uploadZone"
          onclick="document.getElementById('importFileInput').click()"
          ondragover="event.preventDefault(); this.classList.add('dragover')"
          ondragleave="this.classList.remove('dragover')"
          ondrop="handleImportDrop(event)">
-      <p style="font-size: 32px;">📁</p>
-      <p>点击选择文件或拖拽 .xlsx 文件到此处</p>
+      <p>点这里选文件，或把 .xlsx 文件拖进来</p>
     </div>
     <input type="file" id="importFileInput" accept=".xlsx" style="display:none"
            onchange="handleImportSelected(this)">

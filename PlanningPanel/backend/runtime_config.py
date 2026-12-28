@@ -15,14 +15,35 @@ class ConfigError(ValueError):
 
 
 def _within(path, root):
+    def resolve(value):
+        try:
+            return os.path.normcase(os.path.normpath(os.path.realpath(value)))
+        except OSError:
+            return os.path.normcase(os.path.normpath(os.path.abspath(value)))
     try:
-        return os.path.commonpath((os.path.realpath(path), os.path.realpath(root))) == os.path.realpath(root)
+        path, root = resolve(path), resolve(root)
+        return os.path.commonpath((path, root)) == root
     except ValueError:
         return False
 
 
+def _config_within(path, root):
+    # Configuration must not probe UNC storage. Local links/junctions still resolve.
+    def unc(value):
+        text = str(value).replace('/', '\\').lower()
+        return text.startswith('\\\\') and (not text.startswith(('\\\\?\\', '\\\\.\\'))
+                                               or text.startswith('\\\\?\\unc\\'))
+    if any(unc(p) for p in (path, root)):
+        try:
+            path, root = (os.path.normcase(os.path.abspath(p)) for p in (path, root))
+            return os.path.commonpath((path, root)) == root
+        except ValueError:
+            return False
+    return _within(path, root)
+
+
 def require_isolated_path(path, config):
-    if config['env'] != 'production' and not _within(path, config['isolation_root']):
+    if config['env'] != 'production' and not _config_within(path, config['isolation_root']):
         raise ConfigError('路径不在隔离根内: %s' % path)
     return os.path.abspath(path)
 
@@ -86,7 +107,7 @@ def load_config(path: str) -> Dict[str, Any]:
         data[key] = os.path.abspath(value)
     storage = [data[key] for key in ('data_dir', 'share_root', 'backup_dir')]
     for i, directory in enumerate(storage):
-        if any(_within(directory, other) or _within(other, directory) for other in storage[i + 1:]):
+        if any(_config_within(directory, other) or _config_within(other, directory) for other in storage[i + 1:]):
             raise ConfigError('data_dir/share_root/backup_dir 必须相互独立')
     if not isinstance(data['publisher_instance_id'], str) or not data['publisher_instance_id']:
         raise ConfigError('publisher_instance_id 不能为空')
@@ -98,7 +119,7 @@ def load_config(path: str) -> Dict[str, Any]:
         workspace = os.path.dirname(MODULE_ROOT)
         module_roots = [os.path.join(workspace, name) for name in
                         ('CardParser', 'PlanningPanel', 'ReportPanel', 'Dashboard')]
-        if any(_within(root, module) or _within(module, root) for module in module_roots):
+        if any(_config_within(root, module) or _config_within(module, root) for module in module_roots):
             raise ConfigError('隔离根不能包含或位于现有模块工作目录')
         data['isolation_root'] = root
         require_isolated_path(path, data)

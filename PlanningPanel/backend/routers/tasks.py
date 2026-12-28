@@ -97,7 +97,8 @@ def action_targets(task_no: str='', material_code: str='', sfc: str='', drawing_
         db.execute('BEGIN')
         if requires_source_action:register_source_action_filter(db)
         from backend.services.jj_actuals import register_satisfied_filter,satisfied_ids
-        register_satisfied_filter(db)
+        satisfied = frozenset(satisfied_ids())
+        register_satisfied_filter(db, satisfied)
         if source_kind=='legacy':
             where=[];values=[]
             for key,value in [('task_no',task_no),('drawing_no',drawing_no)]:
@@ -128,7 +129,7 @@ def action_targets(task_no: str='', material_code: str='', sfc: str='', drawing_
                 'source_kind','split_group','plan_quantity','frozen','lifecycle_state','lifecycle_revision','management_state','management_revision',
                 'machine_no','start_time','end_time','last_plan_snapshot_json','source_lifecycle')}
             public['group']=_group(target);targets.append(public)
-            public['jj_satisfied']=bool(target.get('card_op_id',target.get('target_id') if target['kind']=='card_op' else None) in satisfied_ids() and target.get('lifecycle_state',target.get('management_state'))=='current')
+            public['jj_satisfied']=bool(target.get('card_op_id',target.get('target_id') if target['kind']=='card_op' else None) in satisfied and target.get('lifecycle_state',target.get('management_state'))=='current')
     return dict(items=targets,total=total,offset=offset,limit=limit)
 
 
@@ -242,20 +243,24 @@ def list_operations(
             where.append("t.drawing_no LIKE ?")
             params.append(f"%{drawing_no}%")
         if search:
-            where.append("(t.task_no LIKE ? OR t.drawing_no LIKE ? OR t.part_name LIKE ?)")
+            where.append(r"(t.task_no LIKE ? OR t.drawing_no LIKE ? OR t.part_name LIKE ? OR ci.sfc LIKE ? ESCAPE '\')")
             like = f"%{search}%"
-            params.extend([like, like, like])
+            escaped = search.replace('\\', '\\\\').replace('%', r'\%').replace('_', r'\_')
+            params.extend([like, like, like, f"%{escaped}%"])
 
         where_clause = " AND ".join(where) if where else "1=1"
+        source_tables = """
+            FROM operations o
+            JOIN tasks t ON o.task_id = t.id
+            LEFT JOIN card_import_operations ciop ON ciop.card_op_id=o.card_op_id
+            LEFT JOIN card_import_cards ci ON ci.sfc=ciop.sfc
+        """
         sql = f"""
             SELECT o.*, t.task_no, t.drawing_no, t.part_name,
                    COALESCE(o.quantity,t.quantity) AS plan_quantity, t.deadline,
                    ci.sfc, ciop.hours_source,
                    ciop.operation_json, ph.value AS hours_origin
-            FROM operations o
-            JOIN tasks t ON o.task_id = t.id
-            LEFT JOIN card_import_operations ciop ON ciop.card_op_id=o.card_op_id
-            LEFT JOIN card_import_cards ci ON ci.sfc=ciop.sfc
+            {source_tables}
             LEFT JOIN config ph ON ph.key='plan_hours:'||o.plan_item_id
             WHERE {where_clause}
             ORDER BY t.drawing_no,
@@ -265,18 +270,18 @@ def list_operations(
               CASE WHEN o.work_type = 'CNC' THEN CAST(o.op_no AS INTEGER) ELSE 0 END,
               o.op_no,o.id
         """
-        total=db.execute('SELECT COUNT(*) FROM operations o JOIN tasks t ON t.id=o.task_id WHERE '+where_clause,params).fetchone()[0]
+        total=db.execute(f'SELECT COUNT(*) {source_tables} WHERE {where_clause}',params).fetchone()[0]
         offset=min(offset,((total-1)//limit)*limit) if total else 0
         rows = db.execute(sql+' LIMIT ? OFFSET ?', params+[limit,offset]).fetchall()
         sfcs=list({r['sfc'] for r in rows if r['sfc']})
         raw_cards=db.execute('SELECT sfc,card_json FROM card_import_cards WHERE sfc IN ('+','.join('?' for _ in sfcs)+')',sfcs).fetchall() if sfcs else []
         drawings=list({r['drawing_no'] for r in rows})
-        delivery_rows=[dict(r) for r in db.execute('''SELECT drawing_no,deadline,end_time FROM (
+        delivery_rows=[dict(r) for r in db.execute(f'''SELECT drawing_no,deadline,end_time FROM (
             SELECT t.drawing_no,t.deadline,o.end_time,ROW_NUMBER() OVER(PARTITION BY t.drawing_no ORDER BY
             o.sort_order DESC,CASE o.work_type WHEN 'CNC' THEN 1 WHEN '铣床' THEN 2 WHEN '钻床' THEN 3 ELSE 4 END,
             CASE WHEN o.work_type='CNC' THEN CAST(o.op_no AS INTEGER) ELSE 0 END,o.op_no,o.id) AS ranking
-            FROM operations o JOIN tasks t ON o.task_id=t.id WHERE '''+where_clause+
-            ' AND t.drawing_no IN ('+','.join('?' for _ in drawings)+')) WHERE ranking=1',params+drawings)] if drawings else []
+            {source_tables} WHERE {where_clause}
+            AND t.drawing_no IN ({','.join('?' for _ in drawings)})) WHERE ranking=1''',params+drawings)] if drawings else []
     cards={r['sfc']:json.loads(r['card_json']) for r in raw_cards}
     result=[]
     for row in rows:
@@ -297,9 +302,9 @@ def list_operations(
 
 
 @router.get("/cards")
-def card_task_status(limit:int=50,offset:int=0,status:str=None,management:str='current'):
+def card_task_status(limit:int=50,offset:int=0,status:str=None,management:str='current',search:str=Query(None)):
     if limit<1 or limit>100 or offset<0:raise HTTPException(status_code=422,detail='分页范围无效')
-    try:return list_card_imports(limit,offset,status,management)
+    try:return list_card_imports(limit,offset,status,management,search=search)
     except ValueError as exc:raise HTTPException(status_code=422,detail=str(exc))
 
 
@@ -318,7 +323,7 @@ def automatic_task_status():
 @router.post("/cards/{card_op_id}/hours")
 def confirm_card_hours(card_op_id: str, data: BatchHoursIn):
     try:
-        return resolve_batch_hours(card_op_id,data.hours,data.work_type,data.source)
+        return resolve_batch_hours(card_op_id, data.hours, data.work_type, data.source, data.save_to_ledger)
     except ValueError as exc:
         raise HTTPException(status_code=400,detail=str(exc))
 

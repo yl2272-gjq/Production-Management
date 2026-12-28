@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>机加车间排产工具</title>
-<link rel="stylesheet" href="css/style.css?v=field-20261110-u2">
+<link rel="stylesheet" href="css/style.css?v=patch4-20261214-u2">
 <link rel="stylesheet" href="css/industrial.css?v=r606-20261020ui9">
 </head>
 <body data-environment-endpoint="/api/health">
 
 <!-- ── Header ────────────────────────────── -->
 <header class="app-header ui-head">
-  <h1>🔧 机加车间排产工具</h1>
+  <h1>机加车间排产工具</h1>
   <nav>
-    <a href="/" class="btn btn-primary">📋 工序列表</a>
-    <a href="/workhours.html" class="btn">⏱ 工时管理</a>
+    <a href="/" class="btn btn-primary">排产</a>
+    <a href="/workhours.html" class="btn">工时台账</a>
   </nav>
 </header>
 
@@ -23,20 +23,20 @@
 
   <!-- ── Toolbar ─────────────────────────── -->
   <div class="toolbar">
-    <button class="btn btn-primary" id="collectCardButton" onclick="collectCardTasks()">📥 导入流程卡</button>
-    <button class="btn" onclick="showImportDialog()">📥 导入旧任务书</button>
-    <button class="btn" onclick="showBackupDialog()">💾 备份管理</button>
-    <button class="btn" onclick="showRestDayDialog()">📅 休息日管理</button>
+    <button class="btn btn-primary" id="collectCardButton" onclick="collectCardTasks()">导入流程卡</button>
+    <button class="btn" onclick="showImportDialog()">导入旧任务书</button>
+    <button class="btn" onclick="showBackupDialog()">备份管理</button>
+    <button class="btn" onclick="showRestDayDialog()">休息日管理</button>
     <button class="btn btn-success" id="publishPlanButton" onclick="publishPlanNow()">发布计划</button>
     <span id="jjActualsStatus" role="status">报工数据：未读取</span>
     <span id="planPublicationStatus" role="status">计划待发布</span>
     <button class="btn" id="recoveryPreviewButton" type="button">恢复核对</button>
     <label>计划列表 <select id="planStateFilter" onchange="loadOperations(0)"><option value="active">日常排产</option><option value="hold">暂不排产</option><option value="source_revoked">流程卡已撤销</option><option value="completed">人工完工</option><option value="deleted">已删除</option><option value="all">全部</option></select></label>
     <button class="btn" id="planManagerOpen" type="button">计划管理</button>
-    <button class="btn btn-success" onclick="exportHTML()">📤 导出HTML</button>
-    <button class="btn btn-success" onclick="exportExcel()">📥 导出Excel</button>
+    <button class="btn btn-success" onclick="exportHTML()">导出HTML</button>
+    <button class="btn btn-success" onclick="exportExcel()">导出Excel</button>
     <input type="text" class="search-box" id="searchInput"
-           placeholder="搜索图号、任务号或零件名...">
+           placeholder="搜索卡号、图号、任务号或零件名...">
     <span id="statsArea" style="font-size:13px; color: var(--text-secondary);"></span>
   </div>
 
@@ -67,13 +67,13 @@
     <button class="btn btn-primary btn-sm" onclick="applyBatchAssign()">应用</button>
     <button class="btn btn-sm" onclick="clearBatchSelection()">取消</button>
     <span style="margin-left:12px">|</span>
-    <button class="btn btn-sm" onclick="batchFreezeOps(1)">🔒 冻结所选</button>
-    <button class="btn btn-sm" onclick="batchFreezeOps(0)">🔓 解冻所选</button>
+    <button class="btn btn-sm" onclick="batchFreezeOps(1)">冻结所选</button>
+    <button class="btn btn-sm" onclick="batchFreezeOps(0)">解冻所选</button>
     <span style="margin-left:12px">|</span>
-    <button class="btn btn-sm" onclick="batchClearTime()">🕐 清除排产</button>
+    <button class="btn btn-sm" onclick="batchClearTime()">清除排产</button>
     <button class="btn btn-sm" id="batchMerge" disabled onclick="batchMergeOps()">合并所选</button>
     <span style="margin-left:12px">|</span>
-    <button class="btn btn-sm" onclick="showBatchDeadlineDialog()">📅 修改完成时间</button>
+    <button class="btn btn-sm" onclick="showBatchDeadlineDialog()">修改完成时间</button>
     <button class="btn btn-sm btn-danger" id="batchPlanDelete" disabled onclick="batchDeleteTasks()">删除所选计划</button>
   </div>
 
@@ -89,7 +89,7 @@
       <label>查找方式 <select id="planTargetField"><option value="material_code">零件号</option><option value="task_no">任务号</option><option value="sfc">流程卡号（SFC）</option><option value="drawing_no">图号</option></select></label>
       <label>查找内容 <input id="planTargetQuery" type="text" placeholder="输入完整零件号，如 PA8.035.1177"></label>
       <button id="planTargetSearch" class="btn" type="button">查询</button>
-      <div class="plan-quick-filters"><label><input id="planTargetSourceAction" type="checkbox">只看流程卡已撤销、需要处理的工序</label>
+      <div class="plan-quick-filters"><label><input id="planTargetSourceAction" type="checkbox">只看流程卡已在 A 端撤销、需要处理的工序</label>
       <label><input id="planTargetSatisfied" type="checkbox">合格数已满足投产数</label></div>
       <h3>② 勾选工序</h3>
       <div class="table-scroll" style="max-height:360px">
@@ -102,7 +102,7 @@
       <div id="planActionKind" class="plan-actions" role="radiogroup" aria-label="选择操作">
         <label><input type="radio" name="planActionKind" value="complete" checked>人工完工：从排产中撤下，不再占用设备；已报工数量不变。</label>
         <label><input type="radio" name="planActionKind" value="delete">删除计划：从排产中撤下，历史记录保留。</label>
-        <label><input type="radio" name="planActionKind" value="restore">恢复到待排产：把已完工或已删除的计划放回“待排产”，需要重新安排设备和时间；流程卡已撤销的，恢复后仍不能安排。</label>
+        <label><input type="radio" name="planActionKind" value="restore">恢复到待排产：把已完工或已删除的计划放回“待排产”，需要重新安排设备和时间；流程卡已在 A 端撤销的，恢复后仍不能安排。</label>
       </div>
       <button id="planActionPreview" class="btn" type="button" disabled>预览</button>
     </fieldset>
@@ -114,21 +114,21 @@
   <details class="fold-panel" id="cardSection" aria-label="流程卡任务">
     <summary><span class="fold-title">流程卡任务</span><span id="cardSummary" class="fold-meta">正在读取…</span></summary>
     <div class="fold-body">
-      <p id="cardSourceStatus" class="fold-status">尚未采集流程卡任务</p>
+      <p id="cardSourceStatus" class="fold-status">还没有导入流程卡</p>
       <p id="automaticTaskStatus" class="fold-status" role="status" aria-live="polite">正在读取自动接收状态…</p>
-      <button type="button" class="btn btn-sm" id="refreshReceivedTasks" onclick="loadCardTasks();loadOperations()">更新本地任务列表</button>
+      <button type="button" class="btn btn-sm" id="refreshReceivedTasks" onclick="loadCardTasks();loadOperations()">刷新列表</button>
       <div class="fold-tools">
         <label>导入状态 <select id="cardStatusFilter" onchange="loadCardTasks(0)">
           <option value="">全部</option><option value="pending_hours">缺工时</option>
-          <option value="ambiguous">待选工时</option><option value="imported">已导入</option>
-          <option value="blocked_quantity">数量待核查</option>
+          <option value="ambiguous">台账有多条</option><option value="imported">已生成计划</option>
+          <option value="blocked_quantity">数量不是整数</option>
         </select></label>
         <span role="status"><button class="btn btn-sm" id="cardPrev" onclick="loadCardTasks(Math.max(0,cardOffset-50))">上一页</button> <span id="cardPageInfo">正在读取…</span> <button class="btn btn-sm" id="cardNext" onclick="loadCardTasks(cardOffset+50)">下一页</button></span>
         <span><button class="btn btn-sm" id="cardExpandAll" type="button">全部展开</button> <button class="btn btn-sm" id="cardCollapseAll" type="button">全部折叠</button></span>
       </div>
       <div class="fold-table">
-        <table><thead><tr><th>SFC / 任务号</th><th>零件名 / 图号</th><th>工序</th><th>数量</th><th>状态 / 工时来源</th><th>加工类型</th><th>操作</th></tr></thead>
-        <tbody id="cardTasksBody"><tr><td colspan="7">尚无已采集机加任务</td></tr></tbody></table>
+        <table><thead><tr><th>卡号 / 任务号</th><th>零件名 / 图号</th><th>工序</th><th>数量</th><th>状态 / 工时来源</th><th>加工类型</th><th>操作</th></tr></thead>
+        <tbody id="cardTasksBody"><tr><td colspan="7">还没有导入流程卡</td></tr></tbody></table>
       </div>
     </div>
   </details>
@@ -150,7 +150,7 @@
           <th style="width:125px">目标完成时间</th>
           <th style="width:50px">交付</th>
           <th style="width:55px">工序号</th>
-          <th style="width:45px">工种</th>
+          <th style="width:72px; white-space:nowrap">加工类型</th>
           <th>工序内容</th>
           <th style="width:80px">准备时间</th>
           <th style="width:80px">工序工时</th>
@@ -165,7 +165,6 @@
         <tr>
           <td colspan="16">
             <div class="empty-state">
-              <p style="font-size: 32px;">📂</p>
               <p>暂无数据，请导入任务书</p>
             </div>
           </td>
@@ -176,7 +175,7 @@
 
   <!-- ── Gantt Section ──────────────────────── -->
   <div class="gantt-toolbar" id="ganttToolbar" style="display:none">
-    <span class="gantt-toolbar-title">📊 甘特图</span>
+    <span class="gantt-toolbar-title">甘特图</span>
     <div class="gantt-view-btns">
       <button class="btn btn-sm gantt-view-btn active" data-view="Day" onclick="switchGanttView('Day')">日</button>
       <button class="btn btn-sm gantt-view-btn" data-view="Week" onclick="switchGanttView('Week')">周</button>
@@ -197,7 +196,6 @@
   </div>
 
   <div class="gantt-empty" id="ganttEmpty">
-    <p style="font-size:32px;">📊</p>
     <p>暂无已分配的工序，请先在上方列表中分配设备并设置时间</p>
   </div>
 
@@ -227,31 +225,30 @@
   <div class="modal">
     <h2>填写工时</h2>
     <p id="batchHoursTitle"></p>
-    <p>选择历史候选，或填写本批工时并选择加工类型。保存后生成待排产项；估算不写入历史台账。</p>
-    <label>历史候选 <select id="batchHoursCandidate" onchange="chooseHoursCandidate()"></select></label>
+    <p id="batchHoursIntro"></p>
+    <label>台账工时 <select id="batchHoursCandidate" onchange="chooseHoursCandidate()"></select></label>
     <form id="batchHoursForm" novalidate onsubmit="event.preventDefault();saveBatchHours()">
       <div class="form-group"><label>加工类型 <select id="batchHoursType" required><option value="">请选择</option><option>CNC</option><option>铣床</option><option>钻床</option></select></label></div>
-      <div class="form-group"><label>准备时间（分钟） <input id="batchPrep" type="number" min="0" step="any" value="0" required></label></div>
+      <div class="form-group"><label>准备工时（分钟） <input id="batchPrep" type="number" min="0" step="any" value="0" required></label></div>
       <div class="form-group"><label>工序工时（分钟） <input id="batchProcess" type="number" min="0" step="any" value="0" required></label></div>
       <div class="form-group"><label>装夹工时（分钟） <input id="batchSetup" type="number" min="0" step="any" value="0" required></label></div>
       <div class="form-group"><label>一板几件 <input id="batchFixture" type="number" min="1" step="1" value="1" required></label></div>
-      <div class="form-group"><label>录入来源 <select id="batchHoursSource"><option value="estimate">本批估算</option><option value="manual">本批手动录入</option></select></label></div>
-      <p id="batchHoursError" role="alert"></p>
-      <div class="modal-actions"><button class="btn" type="button" onclick="closeBatchHoursDialog()">取消</button><button class="btn btn-primary" id="saveBatchHoursButton" type="submit">保存并导入</button></div>
+      <div class="form-group"><label><input type="checkbox" id="batchSaveToLedger"> 存入工时台账，以后同零件同工序直接用</label> <small id="batchSaveToLedgerNote" hidden>台账里已有这道工序，要改请到“工时台账”页面</small></div>
+      <p id="batchHoursError" role="alert" style="color:var(--danger)"></p>
+      <div class="modal-actions"><button class="btn" type="button" onclick="closeBatchHoursDialog()">取消</button><button class="btn btn-primary" id="saveBatchHoursButton" type="submit">保存</button></div>
     </form>
   </div>
 </div>
 
 <div class="modal-overlay" id="importDialog" style="display:none">
   <div class="modal">
-    <h2>📥 导入旧任务书</h2>
+    <h2>导入旧任务书</h2>
     <p>此入口保留原任务书导入方式，记录不关联SFC。新流程卡请使用“导入流程卡”。</p>
     <div class="upload-zone" id="uploadZone"
          onclick="document.getElementById('fileInput').click()"
          ondragover="event.preventDefault(); this.classList.add('dragover')"
          ondragleave="this.classList.remove('dragover')"
          ondrop="handleFileDrop(event)">
-      <p style="font-size: 32px;">📁</p>
       <p>点击选择文件或拖拽 .xlsx 文件到此处</p>
       <p style="font-size:12px; color: var(--text-secondary);">
         格式：序号 | 任务号 | 图号 | 零件名 | 数量 | 完成时间
@@ -269,7 +266,7 @@
 <!-- ── Split Dialog ────────────────────────── -->
 <div class="modal-overlay" id="splitDialog" style="display:none">
   <div class="modal">
-    <h2>✂ 拆分工序</h2>
+    <h2>拆分工序</h2>
     <div id="splitInfo" style="margin-bottom:12px; font-size:13px;"></div>
     <div class="form-group">
       <label>拆分为几份？</label>
@@ -289,34 +286,22 @@
 <!-- ── Context Menu ─────────────────────────── -->
 <div class="context-menu" id="contextMenu" style="display:none"></div>
 
-<!-- ── Confirm Dialog ────────────────────── -->
-<div class="modal-overlay" id="confirmDialog" style="display:none">
-  <div class="modal">
-    <h2 id="confirmTitle">确认操作</h2>
-    <p id="confirmMessage"></p>
-    <div class="modal-actions">
-      <button class="btn" onclick="closeConfirmDialog()">取消</button>
-      <button class="btn btn-danger" id="confirmBtn" onclick="">确认删除</button>
-    </div>
-  </div>
-</div>
-
 <!-- ── Backup Dialog ──────────────────────── -->
 <div class="modal-overlay" id="backupDialog" style="display:none">
   <div class="modal backup-modal">
-    <h2>💾 数据库备份管理</h2>
+    <h2>数据库备份</h2>
 
     <div class="backup-config-row">
-      <label class="backup-config-label">备份目录:</label>
+      <label class="backup-config-label">备份目录</label>
       <input type="text" id="backupDirInput" class="backup-dir-input"
-             placeholder="例如: D:\CNC_Backups 或 \\192.168.1.100\share">
-      <button class="btn btn-primary btn-sm" onclick="saveBackupDir()">💾 保存</button>
+             placeholder="例如 C:/Production-Management-Demo/PlanningPanel/mirror">
+      <button class="btn btn-primary btn-sm" onclick="saveBackupDir()">保存</button>
     </div>
 
     <div class="backup-empty" id="backupEmpty" style="display:none">
-      <p>⚠️ 尚未设置备份目录，请先输入备份路径</p>
+      <p>还没设置备份目录，请先填写。</p>
       <p style="font-size:12px; color:var(--text-secondary);">
-        例如: D:\CNC_Backups 或 \\192.168.1.100\share
+        例如 C:/Production-Management-Demo/PlanningPanel/mirror
       </p>
     </div>
 
@@ -324,7 +309,7 @@
       <span id="backupLastTime"></span>
       <span class="backup-count" id="backupCount"></span>
     </div>
-    <section aria-label="NAS 异地备份"><h3>NAS 异地备份</h3><p id="mirrorStatus" role="status">未配置 NAS 异地备份</p><p id="mirrorWarning" class="alert alert-warning" role="status" hidden></p></section>
+    <section aria-label="NAS 异地备份"><h3>NAS 异地备份</h3><p id="mirrorStatus" role="status" style="white-space:pre-line">没有设置 NAS 备份</p><p id="mirrorWarning" class="alert alert-warning" role="status" hidden></p></section>
     <div id="backupHealth" role="status" aria-label="备份与清理状态">正在读取备份状态</div>
 
     <div class="backup-list-container" id="backupListContainer" style="display:none">
@@ -339,13 +324,13 @@
     </div>
 
     <div class="modal-actions backup-actions" id="backupActions" style="display:none">
-      <button class="btn btn-primary" onclick="createBackup()">🔄 立即备份</button>
-      <button class="btn btn-warning" onclick="restoreBackup()">↩ 从选中项恢复</button>
-      <button class="btn btn-danger" onclick="deleteBackups()">🗑 删除选中</button>
+      <button class="btn btn-primary" onclick="createBackup()">立即备份</button>
+      <button class="btn btn-warning" onclick="restoreBackup()">恢复选中的备份</button>
+      <button class="btn btn-danger" onclick="deleteBackups()">删除选中的备份</button>
     </div>
 
     <div class="backup-warning" id="backupWarning" style="display:none">
-      ⚠️ 恢复操作会覆盖当前所有数据，建议先手动备份
+      恢复会覆盖现在的全部数据。覆盖前会自动另存一份当前数据。
     </div>
 
     <div class="modal-actions">
@@ -357,7 +342,7 @@
 <!-- ── Extra Time Dialog ──────────────────── -->
 <div class="modal-overlay" id="extraTimeDialog" style="display:none">
   <div class="modal">
-    <h2>⏱ 追加工时</h2>
+    <h2>追加工时</h2>
     <div id="extraTimeInfo" style="margin-bottom:12px; font-size:13px;"></div>
     <div class="form-group">
       <label>额外时间（分钟）</label>
@@ -375,7 +360,7 @@
 <!-- ── Deadline Edit Dialog ──────────────────── -->
 <div class="modal-overlay" id="deadlineDialog" style="display:none">
   <div class="modal">
-    <h2>📅 修改完成时间</h2>
+    <h2>修改完成时间</h2>
     <div id="deadlineInfo" style="margin-bottom:12px; font-size:13px;"></div>
     <div class="form-group">
       <label>完成时间（截止日期）</label>
@@ -394,7 +379,7 @@
 <!-- ── Rest Day Dialog ──────────────────────── -->
 <div class="modal-overlay" id="restDayDialog" style="display:none">
   <div class="modal restday-modal">
-    <h2>📅 休息日管理</h2>
+    <h2>休息日管理</h2>
     <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">
       点击日期标记为休息日，再次点击取消。标记后已排产工序自动顺延。
     </p>
@@ -432,9 +417,21 @@
   </div>
 </div>
 
+<!-- ── Confirm Dialog ────────────────────── -->
+<div class="modal-overlay" id="confirmDialog" style="display:none">
+  <div class="modal">
+    <h2 id="confirmTitle">确认操作</h2>
+    <p id="confirmMessage"></p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeConfirmDialog()">取消</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="">确认删除</button>
+    </div>
+  </div>
+</div>
+
 <script src="css/industrial.js?v=r606-20261020ui9"></script>
 <script src="js/api.js?v=r606-20261020ui9"></script>
-<script src="js/index.js?v=field-20261110-u2fix"></script>
+<script src="js/index.js?v=patch4-20261214-u2"></script>
 <script src="js/plan-management.js?v=r606-20261020ui9"></script>
 <script src="js/plan-recovery.js?v=field-20261110-u2fix"></script>
 <script src="js/gantt.js?v=field-20261110-u2"></script>

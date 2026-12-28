@@ -19,7 +19,6 @@ from functools import wraps
 from contextlib import contextmanager
 from typing import Optional
 
-from backend.utils import sha256_hex
 from backend.runtime_config import get_config as get_runtime_config, require_isolated_path
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -152,32 +151,18 @@ CREATE INDEX IF NOT EXISTS idx_qc_reports_mapping ON qc_reports(mapping_id, void
 CREATE INDEX IF NOT EXISTS idx_qc_reports_team_ts ON qc_reports(team, reported_at);
 """
 
-# 首启默认设置（设计 §10 共享盘路径，部署时可改）
+# First-run paths use the same module-local fallback as the runtime API.
+_paths = _RUNTIME or get_runtime_config()
 DEFAULT_SETTINGS = {
-    "admin_pwd_hash": "",
-    "path_scheduler_backup": r"\\TNAS-679F\public\排产数据备份",
-    "path_mapping_file": r"\\TNAS-679F\public\报工映射",
-    "path_report_output": r"\\TNAS-679F\public\交检数据",
-    "path_qc_output": r"\\TNAS-679F\public\检验报工数据",
-    "auto_pull_time": "08:00",
+    'admin_pwd_hash': '',
+    'path_scheduler_backup': os.path.join(_paths['share_root'], '计划', 'JJ', 'versions'),
+    'path_mapping_file': os.path.join(_paths['share_root'], '生产任务', 'JJ', 'versions'),
+    'path_report_output': os.path.join(_paths['backup_dir'], 'production'),
+    'path_qc_output': os.path.join(_paths['backup_dir'], 'quality'),
+    'auto_pull_time': '08:00',
 }
 _PATH_SETTINGS = ('path_scheduler_backup', 'path_mapping_file',
                   'path_report_output', 'path_qc_output', 'task_publication_root', 'actual_publication_root')
-if _RUNTIME:
-    DEFAULT_SETTINGS.update({
-        'path_scheduler_backup': os.path.join(_RUNTIME['share_root'], '计划', 'JJ', 'versions'),
-        'path_mapping_file': os.path.join(_RUNTIME['share_root'], '生产任务', 'JJ', 'versions'),
-        'path_report_output': os.path.join(_RUNTIME['backup_dir'], 'production'),
-        'path_qc_output': os.path.join(_RUNTIME['backup_dir'], 'quality'),
-    })
-
-# 首启班组种子：一班/二班/三班/检验班，position 0-3，检验班固定 position==3
-DEFAULT_TEAMS = [
-    ("一班", sha256_hex("1111"), 0),
-    ("二班", sha256_hex("1111"), 1),
-    ("三班", sha256_hex("1111"), 2),
-    ("检验班", sha256_hex("1111"), 3),
-]
 
 
 def db_path(key):

@@ -111,7 +111,7 @@ def _save_source(con,state):
     if not saved or saved[0]!=version:
         con.execute("INSERT OR REPLACE INTO config(key,value) VALUES ('card_import_plan_version',?)",(version,))
     con.execute("INSERT OR REPLACE INTO config(key,value) VALUES ('card_import_source',?)",(dumps(state),))
-    con.execute("INSERT OR REPLACE INTO config(key,value) VALUES ('card_import_status',?)",(dumps({k:v for k,v in state.items() if k not in ('checksums','catalog_baseline')}),))
+    con.execute("INSERT OR REPLACE INTO config(key,value) VALUES ('card_import_status',?)",(dumps({k:v for k,v in state.items() if k not in ('checksums','catalog_baseline','drawing_conflicts')}),))
 
 
 def _catalog_baseline(state,cards,version,checksums):
@@ -161,7 +161,7 @@ def _candidates(con,card,op,index=None):
             candidate_digest=hashlib.sha256(dumps(row).encode('utf-8')).hexdigest()))
     return sorted(candidates,key=lambda r:(not r['sequence_match'],r['id']))
 
-def _validated_hours(values,kind):
+def _validated_hours(values,kind,*,save_to_ledger=False):
     if kind not in WORK_TYPES or not isinstance(values,dict): raise ValueError('请选择CNC/铣床/钻床及一组工时')
     result={}
     for key in ('prep_time','process_time','setup_time'):
@@ -169,7 +169,12 @@ def _validated_hours(values,kind):
         if isinstance(value,bool): raise ValueError('工时必须为非负有限数')
         try: number=float(value)
         except (ValueError,TypeError,OverflowError): raise ValueError('工时必须为非负有限数')
-        if not math.isfinite(number) or number<0: raise ValueError('工时必须为非负有限数')
+        if not math.isfinite(number):
+            raise ValueError('工时必须为非负有限数')
+        if save_to_ledger and key == 'process_time' and number <= 0:
+            raise ValueError('存进台账的工序工时不能为 0')
+        if number < 0:
+            raise ValueError('工时必须为非负有限数')
         result[key]=number
     ppf=values.get('parts_per_fixture',1)
     if isinstance(ppf,bool): raise ValueError('一板几件必须为正整数')
@@ -209,20 +214,50 @@ def _create_plan(con,card,op,values,source,ledger_id=None):
                     ('workhours_source:'+op['card_op_id'],dumps(dict(original))))
     return dict(card_op_id=op['card_op_id'],plan_item_id=item,status='imported',hours_source=source)
 
-def list_card_imports(limit=50, offset=0, status=None, management='current') -> dict:
+def list_card_imports(limit=50, offset=0, status=None, management='current', search=None) -> dict:
     limit=max(1,min(int(limit),100));offset=max(0,int(offset))
     if status and status not in ('pending_hours','ambiguous','imported','blocked_quantity'):raise ValueError('无效导入状态')
     if management not in ('current','all'):raise ValueError('无效管理筛选')
+    search = (search or '').strip()
     with read_db() as con:
         con.execute('BEGIN')
         filters=['o.status=?'] if status else [];params=[status] if status else []
         if management=='current':
             filters.append("(EXISTS (SELECT 1 FROM operations p WHERE p.card_op_id=o.card_op_id AND p.lifecycle_state='current') OR (NOT EXISTS (SELECT 1 FROM operations p WHERE p.card_op_id=o.card_op_id) AND o.management_state='current'))")
         where='WHERE '+' AND '.join(filters) if filters else ''
-        count=con.execute('SELECT COUNT(*) FROM card_import_operations o '+where,params).fetchone()[0]
-        offset=min(offset,((count-1)//limit)*limit) if count else 0
-        saved_rows=[dict(r) for r in con.execute('''SELECT o.* FROM card_import_operations o
-                JOIN card_import_cards c ON c.sfc=o.sfc '''+where+' ORDER BY c.rowid,o.rowid LIMIT ? OFFSET ?',params+[limit,offset])]
+        joined = ' FROM card_import_operations o JOIN card_import_cards c ON c.sfc=o.sfc '
+        order = ' ORDER BY c.rowid,o.rowid'
+        matching_ids = None
+        if search:
+            escaped = search.replace('\\', '\\\\').replace('%', r'\%').replace('_', r'\_')
+            pattern = f'%{escaped}%'
+            fields_match = r"(c.sfc LIKE ? ESCAPE '\' OR c.task_no LIKE ? ESCAPE '\' OR c.drawing_no LIKE ? ESCAPE '\')"
+            candidates = con.execute(
+                'SELECT o.card_op_id, o.sfc, c.card_json, ' + fields_match + ' AS fields_match' + joined + where + order,
+                [pattern, pattern, pattern] + params)
+            # The bundled SQLite has no JSON1. Decode each eligible card at most once.
+            needle = search.casefold()
+            matching_ids = []
+            previous_sfc = None
+            for candidate in candidates:
+                if candidate['sfc'] != previous_sfc:
+                    previous_sfc = candidate['sfc']
+                    matches = candidate['fields_match'] or needle in (
+                        json.loads(candidate['card_json']).get('material_name') or '').casefold()
+                if matches:
+                    matching_ids.append(candidate['card_op_id'])
+            count = len(matching_ids)
+        else:
+            count = con.execute('SELECT COUNT(*) FROM card_import_operations o ' + where, params).fetchone()[0]
+        offset = min(offset, ((count - 1) // limit) * limit) if count else 0
+        if matching_ids is None:
+            saved_rows = [dict(r) for r in con.execute(
+                'SELECT o.*' + joined + where + order + ' LIMIT ? OFFSET ?', params + [limit, offset])]
+        else:
+            page_ids = matching_ids[offset:offset + limit]
+            placeholders = ','.join('?' for _ in page_ids)
+            saved_rows = [dict(r) for r in con.execute(
+                'SELECT o.*' + joined + f'WHERE o.card_op_id IN ({placeholders})' + order, page_ids)] if page_ids else []
         sfcs=list({r['sfc'] for r in saved_rows});ids=[r['card_op_id'] for r in saved_rows]
         card_rows=con.execute('SELECT sfc,card_json FROM card_import_cards WHERE sfc IN ('+','.join('?' for _ in sfcs)+')',sfcs).fetchall() if sfcs else []
         plan_rows=con.execute('SELECT card_op_id,id,plan_item_id,quantity,work_type,lifecycle_state,lifecycle_revision FROM operations WHERE card_op_id IN ('+','.join('?' for _ in ids)+') ORDER BY id',ids).fetchall() if ids else []
@@ -253,9 +288,53 @@ def list_card_imports(limit=50, offset=0, status=None, management='current') -> 
             items.append(item)
     return dict(state,items=items,total=count,limit=limit,offset=offset)
 
+def _apply_to_waiting_ops(con, ledger_row, exclude_op_id):
+    """Adopt the new ledger hours for eligible operations with the same name key."""
+    source = _source(con)
+    if 'drawing_conflicts' not in source:
+        return 0
+    drawing_conflicts = {tuple(pair) for pair in source['drawing_conflicts']}
+
+    from backend.services.plan_state import source_lifecycle
+
+    key = (normalize_key(ledger_row['part_no']), normalize_key(ledger_row['part_name'] or ''),
+           normalize_key(ledger_row['op_content'] or ''))
+    drawings = {}
+    for row in con.execute('SELECT task_no,material_code,drawing_no FROM card_import_cards'):
+        drawings.setdefault((row['task_no'], row['material_code']), set()).add(row['drawing_no'])
+    waiting = con.execute('''SELECT o.card_op_id,o.operation_json,c.card_json,c.task_no,c.material_code
+        FROM card_import_operations o JOIN card_import_cards c ON c.sfc=o.sfc
+        WHERE o.status='pending_hours' AND o.management_state='current' AND o.card_op_id<>?''',
+        (exclude_op_id,)).fetchall()
+    index = _hours_index(con)
+    applied = 0
+    for saved in waiting:
+        card = json.loads(saved['card_json'])
+        op = json.loads(saved['operation_json'])
+        if (normalize_key(card['drawing_no']), normalize_key(card['material_name']), normalize_key(op['name'])) != key:
+            continue
+        task_material = (saved['task_no'], saved['material_code'])
+        if task_material in drawing_conflicts or len(drawings[task_material]) > 1:
+            continue
+        if source_lifecycle(con, saved['card_op_id'])['status'] != 'active':
+            continue
+        quantity = _positive_quantity(card['quantity'])
+        if quantity != quantity.to_integral_value() or quantity > 9223372036854775807:
+            continue
+        candidates = _candidates(con, card, op, index)
+        if len(candidates) != 1:
+            continue
+        chosen = candidates[0]  # _candidates has already excluded invalid hours.
+        values = _validated_hours(chosen, chosen['work_type'])
+        _create_plan(con, card, op, values, 'ledger', chosen['id'])
+        applied += 1
+    return applied
+
+
 @serialized
-def resolve_batch_hours(card_op_id: str, hours: dict, work_type: str, source: str) -> dict:
-    """One pending card operation adopts one group, independent of future ledger edits."""
+def resolve_batch_hours(card_op_id: str, hours: dict, work_type: str, source: str,
+                        save_to_ledger: bool = False) -> dict:
+    """Adopt hours for one card operation, optionally saving them to the ledger."""
     with get_db() as con:
         con.execute('BEGIN IMMEDIATE')
         saved=con.execute('''SELECT o.*,c.card_json FROM card_import_operations o
@@ -263,9 +342,13 @@ def resolve_batch_hours(card_op_id: str, hours: dict, work_type: str, source: st
         if saved is None: raise ValueError('请先采集正式卡任务，未知卡工序')
         if saved['management_state']!='current' and not con.execute('SELECT 1 FROM operations WHERE card_op_id=?',(card_op_id,)).fetchone():
             raise ValueError('工序已人工完工或删除，须主动恢复后补工时')
-        if saved['status']=='imported':
-            return dict(card_op_id=card_op_id,status='imported',already_imported=True,hours_source=saved['hours_source'])
         if saved['status']=='blocked_quantity': raise ValueError('排产仅支持范围内整数数量，不能截断')
+        if save_to_ledger and source!='estimate':
+            raise ValueError('只有填写本批工时时才能存入台账')
+        not_saved = dict(saved_to_ledger=False, ledger_id=None, also_applied=0)
+        if saved['status']=='imported':
+            return dict(card_op_id=card_op_id,status='imported',already_imported=True,
+                        hours_source=saved['hours_source'], **not_saved)
         if source not in ('ledger','estimate','manual'): raise ValueError('无效工时来源')
         card=json.loads(saved['card_json']);op=json.loads(saved['operation_json']);ledger_id=None
         if source=='ledger':
@@ -277,8 +360,21 @@ def resolve_batch_hours(card_op_id: str, hours: dict, work_type: str, source: st
             if hours.get('candidate_digest') is not None and hours['candidate_digest']!=chosen['candidate_digest']:
                 raise ValueError('候选已变化，请刷新并重新确认工时')
             hours=chosen
-        values=_validated_hours(hours,work_type)
-        return _create_plan(con,card,op,values,source,ledger_id)
+        if save_to_ledger and _candidates(con,card,op):
+            raise ValueError('台账里已有这道工序，要改请到‘工时台账’页面')
+        values=_validated_hours(hours, work_type, save_to_ledger=save_to_ledger)
+        if not save_to_ledger:
+            return dict(_create_plan(con,card,op,values,source,ledger_id), **not_saved)
+        from backend.services.workhours_service import insert_ledger_row
+        row = insert_ledger_row(
+            con,
+            dict(values, product_no='', part_no=card['drawing_no'], part_name=card.get('material_name') or '',
+                 op_no=str(op['seq']), op_content=op['name']),
+            {'page': 'plan', 'sfc': card['sfc'], 'card_op_id': card_op_id},
+        )
+        result = _create_plan(con, card, op, values, 'ledger', row['id'])
+        also_applied = _apply_to_waiting_ops(con, row, card_op_id)
+        return dict(result, saved_to_ledger=True, ledger_id=row['id'], also_applied=also_applied)
 
 def import_card_tasks(publication_root: str) -> dict:
     from backend.services.automatic_tasks import manual
@@ -314,6 +410,7 @@ def _import_card_tasks(publication_root: str) -> dict:
                 raise ValueError(CONFLICT+' (SFC '+saved['sfc']+')')
         drawings={}
         for card in cards:drawings.setdefault((card['task_no'],card['material_code']),set()).add(card['drawing_no'])
+        drawing_conflicts = {pair for pair, numbers in drawings.items() if len(numbers) > 1}
         with get_db() as con:
             con.execute('BEGIN IMMEDIATE')
             if _revision(con)!=revision:raise ValueError('本地计划/工时在核对期间变化，请重试采集；保留当前修改')
@@ -340,7 +437,7 @@ def _import_card_tasks(publication_root: str) -> dict:
             for card in cards:
                 selected=[o for o in card['operations'] if o['unit_code']=='JJ']
                 if not selected: continue
-                if len(drawings[(card['task_no'],card['material_code'])])>1:
+                if (card['task_no'],card['material_code']) in drawing_conflicts:
                     result['errors'].append(card['sfc']+': 同任务物料代码关联冲突图号，请核查，未新增计划')
                     # Existing adopted plans remain visible and unchanged.
                     for op in selected:
@@ -380,6 +477,7 @@ def _import_card_tasks(publication_root: str) -> dict:
                     if saved['status']!=status:con.execute('UPDATE card_import_operations SET status=? WHERE card_op_id=?',(status,op['card_op_id']))
                     result[status]+=1
             state=dict(state='ok',schema_version=schema,version=version,checksums=checksums,catalog_baseline=baseline,error=None,code=None,message=None,details=dict(result),last_success_at=datetime.now(timezone(timedelta(hours=8))).isoformat())
+            state['drawing_conflicts'] = sorted(drawing_conflicts)
             _save_source(con,state)
         return dict(result,state='ok',version=version)
     except (ValueError,OSError,TypeError,KeyError,sqlite3.Error) as exc:

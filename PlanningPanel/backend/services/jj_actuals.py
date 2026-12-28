@@ -37,6 +37,9 @@ def _read_sqlite(*args):
 
 
 _ids=frozenset();_digest=None;_binding=None;_data=None
+# The actual:JJ successful watermark survives read failures and local DB restores.
+# Memory only: never dirty plan_revision or trigger publication.
+_watermark=None
 _state=dict(state='never',read_at=None,version=None,error=None)
 _lock=threading.RLock();_refresh_lock=threading.Lock();_worker_lock=threading.Lock();_wake=threading.Event();_stop=threading.Event();_worker_thread=None
 
@@ -53,10 +56,10 @@ def _satisfied(rows,coverage,quantities):
 
 
 def refresh(now=None):
-    global _ids,_digest,_binding,_state,_data
-    cfg=get_config();root=Path(cfg['share_root'])
+    global _ids,_digest,_binding,_state,_data,_watermark
     with _refresh_lock:
         try:
+            cfg=get_config();root=Path(cfg['share_root'])
             with database.read_db() as db:
                 epoch=db.execute('SELECT epoch FROM query_revision WHERE singleton=1').fetchone()[0]
                 cards=[dict(r) for r in db.execute('SELECT o.card_op_id,c.card_json FROM card_import_operations o JOIN card_import_cards c ON c.sfc=o.sfc')]
@@ -69,9 +72,30 @@ def refresh(now=None):
                     _ids=_satisfied(_data['rows'],_data['coverage'],quantities)
                     return dict(_state,unchanged=True)
             package=read_publication(str(root),'报工数据/JJ/current.json')
+            manifest=package['manifest']
+            # Dashboard/source_cache.py::_version and _refresh (actual:JJ).
+            version={k:manifest.get(k) for k in ('publisher','publisher_instance_id','publication_id','generation','published_at')}
+            old=_watermark
+            if old:
+                previous=old['version']
+                if (previous['publisher'],previous['publisher_instance_id']) != (version['publisher'],version['publisher_instance_id']):
+                    raise ValueError('来源实例变化、代次倒退或同代次换发布号；请核查来源绑定')
+                if version['generation']<previous['generation']:
+                    raise ValueError('来源实例变化、代次倒退或同代次换发布号；请核查来源绑定')
+                if version['generation']==previous['generation'] and version['publication_id']!=previous['publication_id']:
+                    raise ValueError('来源实例变化、代次倒退或同代次换发布号；请核查来源绑定')
             temp=Path(cfg.get('temp_dir') or cfg['data_dir']);temp.mkdir(parents=True,exist_ok=True)
             data=_read_sqlite(package,'actual','JJ',str(temp))
+            checksums={entry['path']:entry['sha256'] for entry in manifest.get('files',[])}
+            if old and version['generation']==old['version']['generation']:
+                if old['checksums'] not in (None,checksums):
+                    raise ValueError('同一不可变发布号的文件内容改变')
+                if version!=old['version'] or data!=old['data']:
+                    raise ValueError('同一不可变发布号的内容或元数据改变')
+            if digest!=hashlib.sha256(pointer.read_bytes()).hexdigest():
+                raise ValueError('采集期间来源更新，下一轮重试')
             ids=_satisfied(data['rows'],data['coverage'],quantities)
+            _watermark=dict(version=version,checksums=checksums,data=data)
             with _lock:
                 _ids=ids;_data=data
                 _state=dict(state='ok',read_at=datetime.now().astimezone().isoformat(),version=package['manifest']['generation'],error=None)
@@ -80,7 +104,7 @@ def refresh(now=None):
             from backend.services.backup_service import _safe_error
             with _lock:
                 _ids=frozenset();_digest=None;_data=None
-                _state=dict(state='failed',read_at=None,version=None,error=_safe_error(exc))
+                _state=dict(state='failed',read_at=None,version=None,error='报工读取失败：'+_safe_error(exc))
         return status()
 
 
@@ -92,8 +116,8 @@ def status():
     with _lock:return dict(_state,satisfied_card_op_ids=sorted(_ids))
 
 
-def register_satisfied_filter(db):
-    ids=satisfied_ids()
+def register_satisfied_filter(db, ids=None):
+    ids = satisfied_ids() if ids is None else ids
     db.create_function('p2_jj_satisfied',1,lambda value:int(value in ids))
 
 

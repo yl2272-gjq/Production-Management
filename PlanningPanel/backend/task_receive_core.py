@@ -135,7 +135,9 @@ class Receiver:
             except Exception as exc:
                 if probing:self.target=None
                 if force or now>=self.next_try:
-                    self.error=str(exc)[:500]; self.failures+=1
+                    prefix = '共享不可用，任务读取失败：' if isinstance(exc, OSError) else '任务读取失败：'
+                    self.error = (prefix + str(exc))[:500]
+                    self.failures += 1
                     self.next_try=now+(10,30,60)[min(self.failures-1,2)]
                     self.sequence+=1; self.last_receipt=0
                 try: self.units=self.snapshot()
@@ -148,7 +150,8 @@ class Receiver:
                     write_receipt(self.root(), self.module, body)
                     self.receipt_error=None; self.last_receipt=now
                 except Exception as exc:
-                    self.receipt_error=str(exc)[:500]
+                    prefix = '共享不可用，接收状态写入失败：' if isinstance(exc, OSError) else '接收状态写入失败：'
+                    self.receipt_error = (prefix + str(exc))[:500]
             return self.status()
 
     def start(self):

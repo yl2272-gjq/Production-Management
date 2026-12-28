@@ -69,6 +69,7 @@ class BatchHoursIn(BaseModel):
     hours: Dict[str, Any]
     work_type: str
     source: str
+    save_to_ledger: bool = False
 
 
 class PlanHoursIn(BaseModel):

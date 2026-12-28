@@ -3,6 +3,7 @@
  */
 
 let currentOps = [];
+const HOURS_SOURCE_LABELS = {ledger: '台账工时', estimate: '本批填写', manual: '本批手动'};
 let opsRequestSequence = 0;
 let opsOffset=0,cardOffset=0,cardRequestSequence=0,deliveryRows=[];
 let confirmCallback = null;
@@ -26,11 +27,11 @@ async function refreshAutomaticTaskStatus() {
     try {
         const state=await apiGet('/tasks/cards/automatic-status');
         const counts=state.units?.JJ?.counts||{};
-        element.textContent=state.enabled ? `自动接收已启用 · 已导入 ${counts.imported||0} 道 · 待补工时 ${counts.pending_hours||0} 道 · 待确认 ${counts.ambiguous||0} 道。新任务采集后可点击“更新本地任务列表”查看。`+
-            (state.units?.JJ?.issues?.length ? ' 需核查：'+state.units.JJ.issues.join('；') : '')+
-            (state.error ? ' 采集失败：'+state.error : '')+
-            (state.receipt_error ? ' 接收回执写入失败：'+state.receipt_error : '') : '自动接收未启用，可使用“一键导入”采集。';
-    } catch(error) {element.textContent='自动接收状态暂时无法读取，已显示的计划保持不变。';}
+        element.textContent=state.enabled ? `自动接收已开 · 已生成计划 ${counts.imported||0} 道 · 缺工时 ${counts.pending_hours||0} 道 · 台账有多条 ${counts.ambiguous||0} 道。收到新流程卡后，点“刷新列表”查看。`+
+            (state.units?.JJ?.issues?.length ? ' 要核对：'+state.units.JJ.issues.join('；') : '')+
+            (state.error ? ' 接收失败：'+state.error : '')+
+            (state.receipt_error ? ' 接收状态没写上：'+state.receipt_error : '') : '自动接收没开，可以点“导入流程卡”手动导入。';
+    } catch(error) {element.textContent='读不到自动接收状态，页面上的计划不受影响。';}
     finally {window.setTimeout(refreshAutomaticTaskStatus,10000);}
 }
 window.addEventListener('DOMContentLoaded',refreshAutomaticTaskStatus);
@@ -153,7 +154,17 @@ var restDaySelectedDate = null;
 
 // ── Page Init ──────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
-    CncUI.search(document.getElementById('searchInput'),()=>loadOperations(0),()=>++opsRequestSequence);
+    CncUI.search(document.getElementById('searchInput'), () => {
+        opsOffset = 0;
+        cardOffset = 0;
+        loadOperations(0, false);
+        loadCardTasks(0);
+    }, () => {
+        opsOffset = 0;
+        cardOffset = 0;
+        ++opsRequestSequence;
+        ++cardRequestSequence;
+    });
     await loadMachines();
 
     // Populate batch machine select
@@ -166,7 +177,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // ── Load Operations ────────────────────────────────
-async function loadOperations(offset=opsOffset) {
+async function loadOperations(offset=opsOffset, refreshCards=true) {
     const sequence=++opsRequestSequence;
     const search = document.getElementById('searchInput').value.trim();
     currentSearchTerm = search;
@@ -190,7 +201,7 @@ async function loadOperations(offset=opsOffset) {
         currentOps = ops;
         renderTable(ops);
         updateStats(ops);
-        await loadCardTasks();
+        if (refreshCards) await loadCardTasks();
         await loadPlanPublication();
         if(sequence!==opsRequestSequence)return;
         if (typeof refreshGantt === 'function') refreshGantt(search);
@@ -242,7 +253,6 @@ function renderTable(ops) {
     if (!ops || ops.length === 0) {
         tbody.innerHTML = `<tr><td colspan="17">
             <div class="empty-state">
-                <p style="font-size:32px;">📂</p>
                 <p>${currentSearchTerm ? '没有匹配的工序，请调整或清空搜索条件' : '当前计划列表暂无工序，请导入流程卡任务或切换计划列表'}</p>
             </div>
         </td></tr>`;
@@ -263,7 +273,7 @@ function renderTable(ops) {
         const timeInverted = start && end && end <= start;
         const isFrozen = op.frozen === 1;
         const frozenCls = isFrozen ? ' frozen' : '';
-        const frozenBadge = isFrozen ? '<span class="frozen-badge">🔒冻</span>' : '';
+        const frozenBadge = isFrozen ? '<span class="frozen-badge" style="white-space:nowrap">冻结</span>' : '';
         const disabledAttr = isFrozen || op.plan_status === 'hold' || op.lifecycle_state && op.lifecycle_state !== 'current' || op.requires_source_action ? ' disabled' : '';
 
         const workTypeBadge = {
@@ -346,11 +356,11 @@ function renderTable(ops) {
             <td>${deliveryCell}</td>
             <td class="num">${escapeHtml(String(op.op_no))}</td>
             <td>${workTypeBadge}</td>
-            <td>${escapeHtml(op.op_content || '')}${op.jj_satisfied ? '<span class="jj-satisfied">已满足投产数</span>' : ''}<br><small>${op.source_kind === 'card' ? escapeHtml({ledger:'历史工时',estimate:'本批估算',manual:'本批手动'}[op.hours_source] || '已导入') : '旧记录'}</small>${op.requires_source_action ? '<br><strong>流程卡已在 A 端撤销：原安排仍占位，需人工处理</strong>' : ''}</td>
+            <td>${escapeHtml(op.op_content || '')}${op.jj_satisfied ? '<span class="jj-satisfied">已满足投产数</span>' : ''}<br><small>${op.source_kind === 'card' ? escapeHtml(HOURS_SOURCE_LABELS[op.hours_source] || '已导入') : '旧记录'}</small>${op.requires_source_action ? '<br><strong>流程卡已在 A 端撤销：原安排仍占位，需人工处理</strong>' : ''}</td>
             <td class="num">${op.prep_time}</td>
             <td class="num">${op.process_time}</td>
             <td class="num">${op.setup_time}</td>
-            <td class="num"><strong>${formatMinutes(op.total_time)}</strong><br><small>${({pending:'待排产',assigned:'已安排',hold:'暂不排产',completed:'人工完工',deleted:'已删除'}[op.state] || '')}<br>${escapeHtml(op.end_time || '')}${timeInverted ? ' <span class="time-inverted-warning" title="时间倒挂，发布会失败" aria-label="时间倒挂，发布会失败">⚠</span>' : ''}</small></td>
+            <td class="num"><strong>${formatMinutes(op.total_time)}</strong><br><small>${({pending:'待排产',assigned:'已安排',hold:'暂不排产',completed:'人工完工',deleted:'已删除'}[op.state] || '')}<br>${escapeHtml(op.end_time || '')}${timeInverted ? ' <span class="time-inverted-warning" style="white-space:nowrap" title="时间倒挂，发布会失败" aria-label="时间倒挂，发布会失败">时间倒挂</span>' : ''}</small></td>
             <td>${machineSelect}</td>
             <td>${timeInputs}</td>
             <td>${menuBtn}</td>
@@ -478,19 +488,19 @@ function showContextMenu(event, opId) {
         menu.replaceChildren(button);menu.style.display='block';menu.style.left=Math.min(event.clientX,window.innerWidth-180)+'px';menu.style.top=Math.min(event.clientY,window.innerHeight-100)+'px';return;
     }
     if (isFrozen) {
-        html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 0); hideContextMenu();">🔓 解冻</button>`;
+        html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 0); hideContextMenu();">解冻</button>`;
         html += `<div class="context-menu-divider"></div>`;
         html += `<button class="context-menu-item disabled">修改工时 / 取消安排 / 暂不排产（已冻结）</button>`;
-        html += `<button class="context-menu-item disabled">✂ 拆分（已冻结）</button>`;
-        html += `<button class="context-menu-item disabled">⏱ 追加工时（已冻结）</button>`;
+        html += `<button class="context-menu-item disabled">拆分（已冻结）</button>`;
+        html += `<button class="context-menu-item disabled">追加工时（已冻结）</button>`;
         html += `<div class="context-menu-divider"></div>`;
-        html += `<button class="context-menu-item disabled">🗑 删除工序（已冻结）</button>`;
-        html += `<button class="context-menu-item disabled">🗑 删除该零件（已冻结）</button>`;
-        html += `<button class="context-menu-item disabled">🗑 删除此任务号（已冻结）</button>`;
+        html += `<button class="context-menu-item disabled">删除工序（已冻结）</button>`;
+        html += `<button class="context-menu-item disabled">删除该零件（已冻结）</button>`;
+        html += `<button class="context-menu-item disabled">删除此任务号（已冻结）</button>`;
     } else {
         if (op.plan_status === 'hold') {
             html += `<button class="context-menu-item" onclick="changePlanState(${opId}, 'restore'); hideContextMenu();">恢复到待排产</button>`;
-            html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 1); hideContextMenu();">🔒 冻结</button>`;
+            html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 1); hideContextMenu();">冻结</button>`;
             menu.innerHTML = html;
             menu.style.display = 'block';
             menu.style.left = Math.min(event.clientX, window.innerWidth - 180) + 'px';
@@ -500,14 +510,14 @@ function showContextMenu(event, opId) {
         html += `<button class="context-menu-item" onclick="showPlanHours(${opId}); hideContextMenu();">修改计划工时</button>`;
         html += `<button class="context-menu-item" onclick="changePlanState(${opId}, 'cancel_assignment'); hideContextMenu();">取消安排 / 退待排产</button>`;
         html += `<button class="context-menu-item" onclick="changePlanState(${opId}, 'hold'); hideContextMenu();">暂不排产</button>`;
-        html += `<button class="context-menu-item" onclick="showSplitDialog(${opId}); hideContextMenu();">✂ 拆分</button>`;
-        html += `<button class="context-menu-item" onclick="showExtraTimeDialog(${opId}); hideContextMenu();">⏱ 追加工时</button>`;
-        html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 1); hideContextMenu();">🔒 冻结</button>`;
+        html += `<button class="context-menu-item" onclick="showSplitDialog(${opId}); hideContextMenu();">拆分</button>`;
+        html += `<button class="context-menu-item" onclick="showExtraTimeDialog(${opId}); hideContextMenu();">追加工时</button>`;
+        html += `<button class="context-menu-item" onclick="freezeOp(${opId}, 1); hideContextMenu();">冻结</button>`;
         html += `<div class="context-menu-divider"></div>`;
         if (op.source_kind !== 'card') {
-            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deleteOperation(${opId});">🗑 删除工序</button>`;
-            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deletePartByOp(${opId});">🗑 删除该零件</button>`;
-            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deleteTaskNoByOp(${opId});">🗑 删除此任务号</button>`;
+            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deleteOperation(${opId});">删除工序</button>`;
+            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deletePartByOp(${opId});">删除该零件</button>`;
+            html += `<button class="context-menu-item danger" onclick="hideContextMenu(); deleteTaskNoByOp(${opId});">删除此任务号</button>`;
         }
     }
 
@@ -557,19 +567,19 @@ function computeDeliveryStatus(ops) {
         if (!deadline) {
             map[drawing] = '<span class="delivery-badge delivery-unknown" title="无截止日期">—</span>';
         } else if (!endTime) {
-            map[drawing] = '<span class="delivery-badge delivery-pending" title="尚未排产">⏳ 待排</span>';
+            map[drawing] = '<span class="delivery-badge delivery-pending" title="尚未排产">待排</span>';
         } else {
             // Compare dates (just date part)
             const endDate = endTime.split(' ')[0];
             const deadlineDate = deadline.split(' ')[0];
             if (endDate <= deadlineDate) {
-                map[drawing] = '<span class="delivery-badge delivery-ok" title="满足交付">🟢</span>';
+                map[drawing] = '<span class="delivery-badge delivery-ok" title="满足交付">按期</span>';
             } else {
                 // Calculate delay days
                 const e = new Date(endDate);
                 const d = new Date(deadlineDate);
                 const delayDays = Math.round((e - d) / 86400000);
-                map[drawing] = `<span class="delivery-badge delivery-late" title="超期">🔴 延迟${delayDays}天</span>`;
+                map[drawing] = `<span class="delivery-badge delivery-late" title="超期">延迟${delayDays}天</span>`;
             }
         }
     }
@@ -601,19 +611,29 @@ async function loadCardTasks(offset=cardOffset) {
     document.getElementById('cardPrev').disabled=document.getElementById('cardNext').disabled=true;
     try {
         const status=document.getElementById('cardStatusFilter').value;
-        const data = await apiGet('/tasks/cards?limit=50&offset='+offset+'&status='+encodeURIComponent(status));
+        const search = document.getElementById('searchInput').value.trim();
+        const query = new URLSearchParams({ limit: 50, offset, status });
+        if (search) query.set('search', search);
+        const data = await apiGet(`/tasks/cards?${query}`);
         if(sequence!==cardRequestSequence)return;
         cardOffset=data.offset;pageInfo('card',data);
         cardTasks = data.items;
-        const labels = {ok:'采集成功',never_connected:'尚未采集',refresh_failed:'采集失败，保留上次成功版本',unsupported:'版本不支持，保留上次成功版本'};
+        const labels = {
+            ok: '已导入',
+            never_connected: '还没有导入流程卡',
+            refresh_failed: '导入失败，仍用上次导入的版本',
+            unsupported: '流程卡格式太新，本程序读不了，仍用上次导入的版本',
+        };
+        const label = labels[data.state] || data.state;
         const v = data.version;
-        document.getElementById('cardSourceStatus').textContent = (labels[data.state] || data.state) +
-            (v ? ` · 版本 ${v.generation} · ${v.published_at} · ${v.publication_id}` : '') +
-            (data.error ? ' · ' + data.error : '') + ` · 本筛选共 ${data.total} 道机加车间工序`;
-        document.getElementById('cardSummary').textContent = `${labels[data.state] || data.state} · ${document.getElementById('cardStatusFilter').value ? '本筛选' : '共'} ${data.total} 道`;
+        document.getElementById('cardSourceStatus').textContent = label +
+            (v ? ` · 第 ${v.generation} 版，${v.published_at}发布（发布号 ${v.publication_id}）` : '') +
+            (data.error ? ' · ' + data.error : '') + ` · 当前筛选 ${data.total} 道工序`;
+        const countLabel = search ? '搜索到' : (status ? '当前筛选' : '共');
+        document.getElementById('cardSummary').textContent = `${label} · ${countLabel} ${data.total} 道`;
         renderCardTasks();
     } catch (err) {
-        if(sequence===cardRequestSequence){document.getElementById('cardSourceStatus').textContent = '加载本地导入登记失败，保留上一页：' + err.message;document.getElementById('cardSummary').textContent = '读取失败，展开查看';}
+        if(sequence===cardRequestSequence){document.getElementById('cardSourceStatus').textContent = '读取流程卡列表失败，仍显示上一页：' + err.message;document.getElementById('cardSummary').textContent = '读取失败，展开查看';}
     } finally {if(sequence===cardRequestSequence){document.getElementById('cardPrev').disabled=cardOffset===0;document.getElementById('cardNext').disabled=cardOffset+50>=Number(document.getElementById('cardPageInfo').dataset.total||0);}}
 }
 
@@ -635,8 +655,7 @@ async function allFilteredOperations(){
 
 function renderCardTasks() {
     const filter = document.getElementById('cardStatusFilter').value;
-    const statuses = {pending_hours:'缺工时，待补充',ambiguous:'多候选，待人工确认',imported:'已导入',blocked_quantity:'数量待核查，不能截断'};
-    const sources = {ledger:'历史工时',estimate:'本批估算',manual:'本批手动录入'};
+    const statuses = {pending_hours:'缺工时',ambiguous:'台账有多条，待选',imported:'已生成计划',blocked_quantity:'数量不是整数'};
     // Display-only grouping by SFC; the list is already ordered card by card.
     const groups = new Map();
     cardTasks.forEach((item, index) => {
@@ -648,14 +667,15 @@ function renderCardTasks() {
     const body = document.getElementById('cardTasksBody');
     body.innerHTML = [...groups.values()].map(g => cardGroupHeader(g) + g.rows.map(({item,index}) => {
             const imported = item.status === 'imported';
-            const action = imported ? (item.plan_items.length ? '已生成待排产项' : '无现存计划，待管理员核查') :
-                item.status === 'blocked_quantity' ? '请核查卡数量' : `<button class="btn btn-sm" onclick="showBatchHoursDialog(${index})">填写工时</button>`;
+            const action = imported ? (item.plan_items.length ? '已生成计划' : '计划已不在，请核对') :
+                item.status === 'blocked_quantity' ? '请核对卡上数量' : `<button class="btn btn-sm" onclick="showBatchHoursDialog(${index})">填写工时</button>`;
+            const source = HOURS_SOURCE_LABELS[item.hours_source];
             return `<tr class="card-row" data-group="${g.id}"><td>${escapeHtml(item.sfc)}<br>${escapeHtml(item.task_no)}</td>
                 <td>${escapeHtml(item.material_name || '—')}<br>${escapeHtml(item.drawing_no)}</td>
                 <td>${item.seq} · ${escapeHtml(item.name)}</td>
-                <td>${escapeHtml(item.quantity)}</td><td>${statuses[item.status]}${item.hours_source ? '<br>'+sources[item.hours_source] : ''}</td>
-                <td>${escapeHtml(item.hours ? item.hours.work_type : '待选择')}</td><td>${action}</td></tr>`;
-        }).join('')).join('') || '<tr><td colspan="7">此状态下无机加任务</td></tr>';
+                <td>${escapeHtml(item.quantity)}</td><td>${statuses[item.status]}${source ? '<br>'+source : ''}</td>
+                <td>${escapeHtml(item.hours?.work_type || '—')}</td><td>${action}</td></tr>`;
+        }).join('')).join('') || `<tr><td colspan="7">${filter ? '没有这类工序' : '还没有导入流程卡'}</td></tr>`;
     groups.forEach(g => { if (collapsedCardGroups.has(g.key)) setCardGroupOpen(g.id, false); });
 }
 
@@ -667,9 +687,9 @@ function cardGroupHeader(g) {
     const count = status => g.rows.filter(r => r.item.status === status).length;
     const meta = [`<b>${escapeHtml(item.drawing_no || '')}</b> <b>${escapeHtml(item.material_name || '')}</b>`,
         `数量 <b>${escapeHtml(item.quantity)}</b>`, item.task_no ? `任务号 <b>${escapeHtml(item.task_no)}</b>` : '',
-        `${n} 道工序`, `已导入 ${count('imported')}/${n}`,
-        count('pending_hours') ? `缺工时 ${count('pending_hours')}` : '', count('ambiguous') ? `待选工时 ${count('ambiguous')}` : '',
-        count('blocked_quantity') ? `数量待核查 ${count('blocked_quantity')}` : ''].filter(Boolean).join(' · ');
+        `${n} 道工序`, `已生成计划 ${count('imported')}/${n}`,
+        count('pending_hours') ? `缺工时 ${count('pending_hours')}` : '', count('ambiguous') ? `台账有多条 ${count('ambiguous')}` : '',
+        count('blocked_quantity') ? `数量不是整数 ${count('blocked_quantity')}` : ''].filter(Boolean).join(' · ');
     return `<tr class="op-group" data-group="${g.id}"><td colspan="7">
         <button type="button" class="group-toggle" data-group="${g.id}" data-key="${escapeHtml(g.key)}" aria-expanded="true">
         <span class="group-caret" aria-hidden="true"></span><span class="group-title">${escapeHtml(item.sfc)}</span>
@@ -702,10 +722,10 @@ async function collectCardTasks() {
         const result = await apiPost('/tasks/cards/import',{});
         await loadOperations();
         showMessage(result.state === 'ok' ? 'success' : 'error',
-            `本次导入 ${result.imported} 道，重复跳过 ${result.already_imported} 道，缺工时 ${result.pending_hours} 道，候选待确认 ${result.ambiguous} 道` +
+            `新生成计划 ${result.imported} 道；原来已有 ${result.already_imported} 道；缺工时 ${result.pending_hours} 道；台账有多条 ${result.ambiguous} 道` +
             (result.errors.length ? '；' + result.errors.join('；') : ''));
     } catch (err) {
-        showMessage('error','机加任务导入失败：'+err.message);
+        showMessage('error','导入流程卡失败：'+err.message);
     } finally { button.disabled = false; }
 }
 
@@ -716,17 +736,32 @@ document.addEventListener('DOMContentLoaded', () => {
     section.addEventListener('toggle', () => { try { localStorage.setItem('pp.cardSection.open', section.open ? '1' : '0'); } catch (e) {} });
 });
 
+function candidateLabel(candidate, seq) {
+    const where = String(candidate.op_no) === String(seq)
+        ? `台账第 ${candidate.op_no} 道，和卡上一致`
+        : `台账第 ${candidate.op_no} 道，卡上是第 ${seq} 道`;
+    return `${candidate.work_type || '类型缺失'} · 准备 ${candidate.prep_time} · 工序 ${candidate.process_time} · 装夹 ${candidate.setup_time} · 一板 ${candidate.parts_per_fixture} 件（${where} · 记录号 ${candidate.id}）`;
+}
+
 function showBatchHoursDialog(index) {
     batchHoursItem = cardTasks[index];
-    document.getElementById('batchHoursTitle').textContent = `${batchHoursItem.sfc} · 流程卡序号 ${batchHoursItem.seq} · ${batchHoursItem.procedure_code} · ${batchHoursItem.name} · 数量 ${batchHoursItem.quantity}`;
-    document.getElementById('batchHoursCandidate').innerHTML = '<option value="">填写本批工时</option>' + batchHoursItem.candidates.map(c =>
-        `<option value="${c.id}">候选 #${c.id} · ${escapeHtml(c.work_type || '类型缺失')} · 台账工序号 ${escapeHtml(c.op_no)}${c.sequence_match ? ' · 序号相同，仅供参考' : ''} · 准备 ${c.prep_time} / 工序 ${c.process_time} / 装夹 ${c.setup_time} / 一板 ${c.parts_per_fixture}</option>`).join('');
+    const item = batchHoursItem;
+    const count = item.candidates.length;
+    document.getElementById('batchHoursTitle').textContent = `${item.drawing_no} ${item.material_name || ''} · 第 ${item.seq} 道 ${item.name} · ${item.quantity} 件 · 卡号 ${item.sfc}`;
+    document.getElementById('batchHoursIntro').textContent = count
+        ? `工时台账里有 ${count} 条对得上，选一条用，或者填写本批工时。`
+        : '工时台账里没有这道工序。';
+    document.getElementById('batchHoursCandidate').innerHTML = '<option value="">填写本批工时</option>' +
+        item.candidates.map(candidate => `<option value="${candidate.id}">${escapeHtml(candidateLabel(candidate, item.seq))}</option>`).join('');
+    const box = document.getElementById('batchSaveToLedger');
+    box.checked = false;
+    box.disabled = count > 0;
+    document.getElementById('batchSaveToLedgerNote').hidden = count === 0;
     document.getElementById('batchHoursType').value = '';
     document.getElementById('batchPrep').value = 0;
     document.getElementById('batchProcess').value = 0;
     document.getElementById('batchSetup').value = 0;
     document.getElementById('batchFixture').value = 1;
-    document.getElementById('batchHoursSource').value = 'estimate';
     document.getElementById('batchHoursError').textContent = '';
     chooseHoursCandidate();
     document.getElementById('batchHoursDialog').style.display = 'flex';
@@ -740,9 +775,9 @@ function closeBatchHoursDialog() {
 function chooseHoursCandidate() {
     const id = Number(document.getElementById('batchHoursCandidate').value);
     const candidate = batchHoursItem.candidates.find(c => c.id === id);
-    const fields = ['batchHoursType','batchPrep','batchProcess','batchSetup','batchFixture','batchHoursSource'];
+    const fields = ['batchHoursType','batchPrep','batchProcess','batchSetup','batchFixture'];
     fields.forEach(name => document.getElementById(name).disabled = !!candidate);
-    document.getElementById('batchHoursSource').innerHTML = candidate ? '<option value="ledger">历史工时</option>' : '<option value="estimate">本批估算</option><option value="manual">本批手动录入</option>';
+    document.getElementById('batchSaveToLedger').closest('.form-group').hidden = !!candidate;
     if (candidate) {
         document.getElementById('batchHoursType').value = candidate.work_type;
         document.getElementById('batchPrep').value = candidate.prep_time;
@@ -764,13 +799,23 @@ async function saveBatchHours() {
             setup_time:Number(document.getElementById('batchSetup').value),
             parts_per_fixture:Number(document.getElementById('batchFixture').value),
         };
-        await apiPost(`/tasks/cards/${encodeURIComponent(batchHoursItem.card_op_id)}/hours`,{
+        const box = document.getElementById('batchSaveToLedger');
+        const save = !ledgerId && box.checked && !box.disabled;
+        if (save && !(hours.process_time > 0)) {
+            document.getElementById('batchHoursError').textContent = '存进台账的工序工时不能为 0';
+            return;
+        }
+        const result = await apiPost(`/tasks/cards/${encodeURIComponent(batchHoursItem.card_op_id)}/hours`,{
             hours,work_type:document.getElementById('batchHoursType').value,
-            source:ledgerId ? 'ledger' : document.getElementById('batchHoursSource').value,
+            source: ledgerId ? 'ledger' : 'estimate',
+            save_to_ledger: save,
         });
         closeBatchHoursDialog();
         await loadOperations();
-        showMessage('success','本批工时已保存，已生成待排产项');
+        await loadCardTasks();
+        showMessage('success', result.saved_to_ledger
+            ? '已保存，并存进了工时台账。' + (result.also_applied > 0 ? `另有 ${result.also_applied} 道相同工序也用上了这条工时。` : '')
+            : '已保存，可以排产了。');
     } catch (err) { document.getElementById('batchHoursError').textContent = err.message; }
     finally { button.disabled = false; }
 }
@@ -1210,7 +1255,7 @@ function showBatchDeadlineDialog() {
 
     let infoHtml = `<strong>已选 ${opIds.length} 道工序</strong>，涉及 <strong>${taskIds.length} 个任务</strong>`;
     if (!consistent) {
-        infoHtml += `<br><span style="color:#d73a49;font-weight:600;">⚠ 这些任务的完成时间不一致，请手动设置</span>`;
+        infoHtml += `<br><span style="color:#d73a49;font-weight:600;">这些任务的完成时间不一致，请手动设置</span>`;
     }
 
     document.getElementById('deadlineInfo').innerHTML = infoHtml;
@@ -1317,7 +1362,7 @@ tr:hover{background:#f6f8fa}
 .delivery-pending{background:#fff3cd;color:#856404}
 .delivery-unknown{color:var(--text-secondary)}
 @keyframes latePulse{from{opacity:1}to{opacity:.65}}
-.frozen-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600;background:#e1e4e8;color:var(--text-secondary);margin-right:4px}
+.frozen-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:600;background:#e1e4e8;color:var(--text-secondary);margin-right:4px;white-space:nowrap}
 tr.frozen{background:#f8f8f8}
 tr.frozen td{color:var(--text-secondary)}
 tr.time-inverted td{background:#fff0f0;color:#ad3434}
@@ -1334,13 +1379,13 @@ tr.time-inverted td{background:#fff0f0;color:#ad3434}
 </head>
 <body>
 <header class="app-header">
-  <h1>🔧 机加车间排产结果</h1>
+  <h1>机加车间排产结果</h1>
   <span style="font-size:12px;color:var(--text-secondary)">导出时间: ${exportTime}</span>
 </header>
 <div class="container">
-  <div id="tableRoot"></div>
+  <div id="tableRoot"><table id="opsBody"></table></div>
   <div id="ganttToolbar" class="gantt-toolbar" style="display:none">
-    <span class="gantt-toolbar-title">📊 甘特图</span>
+    <span class="gantt-toolbar-title">甘特图</span>
     <div class="gantt-view-btns">
       <button class="btn-sm active" data-view="Day" onclick="switchView('Day')">日</button>
       <button class="btn-sm" data-view="Week" onclick="switchView('Week')">周</button>
@@ -1381,20 +1426,20 @@ function deliveryMap(ops){var m={},g={};for(var i=0;i<ops.length;i++){(g[ops[i].
 for(var d in g){var gr=g[d],last=gr[0];for(var j=0;j<gr.length;j++){if(gr[j].op_no>last.op_no)last=gr[j]}
 var dl=last.deadline,et=last.end_time;
 if(!dl)m[d]='<span class="delivery-badge delivery-unknown">—</span>';
-else if(!et)m[d]='<span class="delivery-badge delivery-pending">⏳ 待排</span>';
-else{var ed=et.split(' ')[0],dd=dl.split(' ')[0];if(ed<=dd)m[d]='<span class="delivery-badge delivery-ok">🟢</span>';
-else{var e=new Date(ed),da=new Date(dd),delay=Math.round((e-da)/86400000);m[d]='<span class="delivery-badge delivery-late">🔴 延迟'+delay+'天</span>'}}}
+else if(!et)m[d]='<span class="delivery-badge delivery-pending">待排</span>';
+else{var ed=et.split(' ')[0],dd=dl.split(' ')[0];if(ed<=dd)m[d]='<span class="delivery-badge delivery-ok">按期</span>';
+else{var e=new Date(ed),da=new Date(dd),delay=Math.round((e-da)/86400000);m[d]='<span class="delivery-badge delivery-late">延迟'+delay+'天</span>'}}}
 return m}
 
 // ── Render Table ───────────────────────────
 function renderTable(){var dm=deliveryMap(DATA),tbody=document.getElementById('opsBody'),rows='';
-for(var i=0;i<DATA.length;i++){var op=DATA[i],isF=op.frozen===1,fc=isF?' frozen':'',fb=isF?'<span class="frozen-badge">🔒冻</span>':'';
+for(var i=0;i<DATA.length;i++){var op=DATA[i],isF=op.frozen===1,fc=isF?' frozen':'',fb=isF?'<span class="frozen-badge">冻结</span>':'';
 var sd=pd(op.start_time),ed=pd(op.end_time),bad=sd&&ed&&ed<=sd;if(bad)fc+=' time-inverted';
 var cn=op.machine_no||'未分配';var st=op.start_time||'-';
 var isFirst=true;for(var j=0;j<i;j++){if(DATA[j].drawing_no===op.drawing_no){isFirst=false;break}}
 var dc=isFirst?(dm[op.drawing_no]||''):'';
-rows+='<tr class="'+fc+'"><td>'+fb+'</td><td><strong>'+esc(op.drawing_no)+'</strong></td><td>'+esc(op.part_name)+'</td><td class="num">'+(op.quantity||'')+'</td><td>'+esc(op.task_no||'')+'</td><td>'+dc+'</td><td class="num">'+esc(String(op.op_no))+'</td><td>'+esc(op.op_content||'')+'</td><td class="num">'+(op.prep_time||0)+'</td><td class="num">'+(op.process_time||0)+'</td><td class="num">'+(op.setup_time||0)+'</td><td class="num"><strong>'+fm(op.total_time)+'</strong></td><td class="num">'+cn+'</td><td>'+st+(op.end_time?'<br>'+op.end_time:'')+(bad?' <span title="时间倒挂，发布会失败">⚠</span>':'')+'</td></tr>'}
-if(!rows)rows='<tr><td colspan="15"><div class="empty-state"><p style="font-size:32px">📂</p><p>无数据</p></div></td></tr>';
+rows+='<tr class="'+fc+'"><td>'+fb+'</td><td><strong>'+esc(op.drawing_no)+'</strong></td><td>'+esc(op.part_name)+'</td><td class="num">'+(op.quantity||'')+'</td><td>'+esc(op.task_no||'')+'</td><td>'+dc+'</td><td class="num">'+esc(String(op.op_no))+'</td><td>'+esc(op.op_content||'')+'</td><td class="num">'+(op.prep_time||0)+'</td><td class="num">'+(op.process_time||0)+'</td><td class="num">'+(op.setup_time||0)+'</td><td class="num"><strong>'+fm(op.total_time)+'</strong></td><td class="num">'+cn+'</td><td>'+st+(op.end_time?'<br>'+op.end_time:'')+(bad?' <span style="white-space:nowrap" title="时间倒挂，发布会失败" aria-label="时间倒挂，发布会失败">时间倒挂</span>':'')+'</td></tr>'}
+if(!rows)rows='<tr><td colspan="15"><div class="empty-state"><p>无数据</p></div></td></tr>';
 var th='<thead><tr><th></th><th>图号</th><th>零件名</th><th>数量</th><th>任务号</th><th>交付</th><th>工序号</th><th>工序内容</th><th>准备时间</th><th>工序工时</th><th>装夹工时</th><th>总加工时间</th><th>设备</th><th>开始时间</th></tr></thead>';
 if(tbody)tbody.innerHTML=th+'<tbody>'+rows+'</tbody>'}
 
@@ -1637,13 +1682,28 @@ async function confirmExtraTime(overrideConflicts = false) {
 
 let backupListData = [];
 
+let mirrorRefreshTimer = null;
+let mirrorRefreshBusy = false;
+
+function startMirrorAutoRefresh() {
+    stopMirrorAutoRefresh();
+    mirrorRefreshTimer = setInterval(refreshMirrorStatus, 10000);
+}
+
+function stopMirrorAutoRefresh() {
+    clearInterval(mirrorRefreshTimer);
+    mirrorRefreshTimer = null;
+}
+
 async function showBackupDialog() {
     document.getElementById('backupDialog').style.display = 'flex';
     refreshMirrorStatus();
+    startMirrorAutoRefresh();
     await loadBackupList();
 }
 
 function closeBackupDialog() {
+    stopMirrorAutoRefresh();
     document.getElementById('backupDialog').style.display = 'none';
 }
 
@@ -1683,20 +1743,16 @@ async function loadBackupList() {
 
         // Update status line
         const lastAt = statusConfig.last_backup_at || '';
-        const lastFile = statusConfig.last_backup_file || '';
-
         if (lastAt) {
             // Format the timestamp for display
             const displayTime = lastAt.replace('T', ' ').replace(/-/g, '/');
-            document.getElementById('backupLastTime').innerHTML =
-                `✅ 上次备份: ${displayTime}`;
+            document.getElementById('backupLastTime').textContent = `上次备份：${displayTime}`;
         } else {
-            document.getElementById('backupLastTime').innerHTML =
-                '📝 尚未创建备份';
+            document.getElementById('backupLastTime').textContent = '还没有备份';
         }
 
         document.getElementById('backupCount').textContent =
-            `共 ${backupListData.length} 份 / 最多保留 ${maxKeep} 份`;
+            `共 ${backupListData.length} 份，最多留 ${maxKeep} 份`;
 
         // Render backup list
         renderBackupList();
@@ -1709,19 +1765,23 @@ async function loadBackupList() {
 function renderBackupHealth(status) {
     const lines=[], when=v=>v ? v.replace('T',' ') : '暂无记录';
     const stages=status.runtime_error_stages || [], cleanupPending=stages.includes('cleanup');
-    if(status.runtime_error)lines.push(`备份状态写入失败：${status.runtime_error}。请核查本地数据库、空间和权限，解除故障后${cleanupPending ? '重试清理并' : '重新备份并'}核查状态；旧成功时间不代表本次正常。`);
-    lines.push(status.backup_error ? `主备份失败：${status.backup_error}。请核查备份目录及存储。` : status.runtime_error ? '本次备份状态待核查' : status.auto_backup_enabled ? '主备份正常' : '未配置主备份目录');
+    if (status.runtime_error) {
+        lines.push(cleanupPending
+            ? `旧备份清理状态没记上：${status.runtime_error}。请检查磁盘空间和权限，处理好后重启排产程序，或者等下一次每日自动备份，会重新清理。上面的“最近成功”是以前的时间。`
+            : `备份状态没记上：${status.runtime_error}。请检查磁盘空间和权限，处理好后点“立即备份”。上面的“最近成功”是以前的时间。`);
+    }
+    lines.push(status.backup_error ? `本机备份失败：${status.backup_error}。请检查备份目录和磁盘。` : status.runtime_error ? '本次备份状态待核查' : status.auto_backup_enabled ? '本机备份正常' : '没有设置备份目录');
     if(status.runtime_last_failure_at)lines.push(`状态写入最近失败：${when(status.runtime_last_failure_at)}`);
     lines.push(`最近成功：${when(status.last_backup_at)}；最近失败：${when(status.backup_last_failure_at)}`);
-    const labels={daily_legacy:'日备份及旧备份',manual:'手动备份',safety:'恢复安全备份'};
+    const labels={daily_legacy:'每日备份',manual:'手动备份',safety:'恢复前自动另存的备份'};
     let hasError=cleanupPending;
     if(cleanupPending)lines.push('本次备份清理状态待核查');
     for(const [name,value] of Object.entries(status.cleanup_status || {})) {
         if(value.errors?.length){hasError=true;lines.push(`${labels[name] || '备份'}清理失败：${value.errors.join('；')}。保留未清理文件，请核查占用和权限。`);}
     }
     if(status.cleanup_runtime_error){hasError=true;lines.push(`备份清理未完成：${status.cleanup_runtime_error}`);}
-    if(status.cleanup_error && !status.cleanup_status?.daily_legacy?.errors?.length){hasError=true;lines.push(`日备份及旧备份清理失败：${status.cleanup_error}`);}
-    if(!hasError)lines.push(Object.values(status.cleanup_status || {}).some(v=>v.checked_at) ? '备份清理正常' : '备份清理尚未检查');
+    if(status.cleanup_error && !status.cleanup_status?.daily_legacy?.errors?.length){hasError=true;lines.push(`每日备份清理失败：${status.cleanup_error}`);}
+    if(!hasError)lines.push(Object.values(status.cleanup_status || {}).some(v=>v.checked_at) ? '旧备份清理正常' : '旧备份还没清理过');
     document.getElementById('backupHealth').textContent=lines.join('\n');
 }
 
@@ -1739,7 +1799,7 @@ function renderBackupList() {
     listEl.innerHTML = backupListData.map((b, i) => `
         <label class="backup-list-item">
             <input type="checkbox" class="backup-check" value="${i}" onchange="updateBackupSelectAll()">
-            <span class="backup-filename" title="${escapeHtml(b.path)}">📄 ${escapeHtml(b.filename)}</span>
+            <span class="backup-filename" title="${escapeHtml(b.path)}">${escapeHtml(b.filename)}</span>
             <span class="backup-size">${escapeHtml(b.size_display)}</span>
             <span class="backup-time">${formatBackupTime(b.created_at)}</span>
         </label>
@@ -1799,7 +1859,7 @@ async function saveBackupDir() {
 async function createBackup() {
     try {
         const result = await apiPost('/backup/create', {});
-        showMessage('success', `备份成功: ${result.filename} (${result.size_display})`);
+        showMessage('success', `已备份：${result.filename}（${result.size_display}）`);
         await loadBackupList();
     } catch (err) {
         showMessage('error', '备份失败: ' + err.message);
@@ -1809,18 +1869,18 @@ async function createBackup() {
 async function restoreBackup() {
     const selected = getSelectedBackups();
     if (selected.length === 0) {
-        showMessage('error', '请先选中一个备份文件');
+        showMessage('error', '请先选一份备份');
         return;
     }
     if (selected.length > 1) {
-        showMessage('error', '一次只能恢复一个备份文件，请只选中一项');
+        showMessage('error', '一次只能恢复一份，请只选一份');
         return;
     }
 
     const backup = selected[0];
     showConfirm(
-        '⚠️ 确认恢复数据库',
-        `当前数据将被覆盖，确定要从「${backup.filename}」恢复吗？\n\n建议在恢复前先手动备份当前数据。`,
+        '恢复数据库',
+        `用「${backup.filename}」覆盖现在的全部数据。覆盖前会自动另存一份当前数据。`,
         async () => {
             try {
                 const result = await apiPost('/backup/restore', { filename: backup.filename });
@@ -1832,21 +1892,21 @@ async function restoreBackup() {
                 showMessage('error', '恢复失败: ' + err.message);
             }
         },
-        '确认恢复'
+        '恢复'
     );
 }
 
 async function deleteBackups() {
     const selected = getSelectedBackups();
     if (selected.length === 0) {
-        showMessage('error', '请先选中要删除的备份文件');
+        showMessage('error', '请先选要删除的备份');
         return;
     }
 
     const fileList = selected.map(b => b.filename).join('\n');
     showConfirm(
-        '确认删除备份',
-        `确定要删除以下 ${selected.length} 个备份文件吗？\n\n${fileList}\n\n此操作不可撤销。`,
+        '删除备份',
+        `删除下面 ${selected.length} 份备份，删了不能找回：\n\n${fileList}`,
         async () => {
             let successCount = 0;
             let failCount = 0;
@@ -1860,13 +1920,13 @@ async function deleteBackups() {
                 }
             }
             if (failCount === 0) {
-                showMessage('success', `已删除 ${successCount} 个备份文件`);
+                showMessage('success', `已删除 ${successCount} 份`);
             } else {
-                showMessage('error', `已删除 ${successCount} 个，${failCount} 个失败`);
+                showMessage('error', `删了 ${successCount} 份，${failCount} 份没删掉`);
             }
             await loadBackupList();
         },
-        '确认删除'
+        '删除'
     );
 }
 
@@ -2023,15 +2083,40 @@ function renderRestDayList() {
 }
 
 
-function renderMirrorStatus(s){
- const host=document.getElementById('mirrorStatus'),warning=document.getElementById('mirrorWarning');
- host.textContent=s.enabled?`目录：${s.mirror_dir}；最新台账：${s.ledger_synced_at||'未同步'}，${s.ledger_rows||0}行；待同步日志批次数：${s.pending_batches||0}；每日完整库：${s.daily_synced_date||'未同步'}；最近一次错误：${s.last_error||'无'}；下次重试：${s.next_retry_at?new Date(s.next_retry_at*1000).toLocaleString('zh-CN'):'无'}`:'未配置 NAS 异地备份';
- warning.hidden=!s.warning;
- const first=s.ledger_issues?.[0]||{};
- const example=`${first.sheet||'台账'} / ${first.part_no||''} / ${first.op_no||''}：${first.reason||'请核查'}`;
- warning.textContent=s.warning?(s.error_code==='ledger_not_exportable'?`NAS 台账备份暂停：台账有 ${s.ledger_issue_count||0} 行不符合导入规则（例如 ${example}），请在工时台账中补全或合并后自动恢复`:`NAS 异地备份未完成：${s.last_error||'待同步内容超过 1 小时'}，下次重试 ${s.next_retry_at?new Date(s.next_retry_at*1000).toLocaleString('zh-CN'):'等待重试'}`):'';
+function renderMirrorStatus(status) {
+    const host = document.getElementById('mirrorStatus');
+    const warning = document.getElementById('mirrorWarning');
+    const retry = status.next_retry_at ? `${new Date(status.next_retry_at * 1000).toLocaleString('zh-CN')}自动重试` : '';
+    const ledgerTime = status.ledger_synced_at ? `${status.ledger_synced_at}同步` : '未同步';
+    const lines = [
+        `NAS 目录：${status.mirror_dir}`,
+        `台账：${ledgerTime}，${status.ledger_rows || 0} 行；还有 ${status.pending_batches || 0} 批改动没传`,
+        `每日数据库：${status.daily_synced_date || '未同步'}`,
+    ];
+    if (status.last_error) lines.push(`上次出错：${status.last_error}${retry ? `（${retry}）` : ''}`);
+    host.textContent = status.enabled ? lines.join('\n') : '没有设置 NAS 备份';
+    warning.hidden = !status.warning;
+    if (!status.warning) {
+        warning.textContent = '';
+    } else if (status.error_code === 'ledger_not_exportable') {
+        const first = status.ledger_issues?.[0] || {};
+        const example = `${first.sheet || '台账'} / ${first.part_no || ''} / ${first.op_no || ''}：${first.reason || '请核查'}`;
+        warning.textContent = `NAS 上的台账暂停更新：工时台账里有 ${status.ledger_issue_count || 0} 行不能导出（例如 ${example}）。在“工时台账”页面改好后会自动接着传。`;
+    } else {
+        warning.textContent = `NAS 备份没传完：${status.last_error || '待同步内容超过 1 小时'}。${retry ? `${retry}。` : ''}`;
+    }
 }
-async function refreshMirrorStatus(){try{renderMirrorStatus(await apiGet('/backup/mirror-status'));}catch(e){document.getElementById('mirrorStatus').textContent='NAS 异地备份状态读取失败：'+e.message;}}
+async function refreshMirrorStatus() {
+    if (mirrorRefreshBusy) return;
+    mirrorRefreshBusy = true;
+    try {
+        renderMirrorStatus(await apiGet('/backup/mirror-status'));
+    } catch (error) {
+        document.getElementById('mirrorStatus').textContent = '读取 NAS 备份状态失败：' + error.message;
+    } finally {
+        mirrorRefreshBusy = false;
+    }
+}
 async function refreshJJActualsStatus(){
  const host=document.getElementById('jjActualsStatus');
  try{const s=await apiGet('/tasks/jj-actuals/status');host.textContent=s.state==='ok'?`报工数据：读取于 ${new Date(s.read_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Shanghai'})}（版本 ${s.version}）`:s.state==='failed'?'报工数据：读取失败：'+s.error:'报工数据：未读取';if(Array.isArray(s.satisfied_card_op_ids))updateJJMarkers(s.state==='ok'?s.satisfied_card_op_ids:[]);}

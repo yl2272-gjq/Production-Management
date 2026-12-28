@@ -1,3 +1,33 @@
+# Production workflow source update
+
+## English
+
+| Update | Public source changes |
+| --- | --- |
+| Plan publication | Preserve short-operation and work-period handling, add plan publication safeguards and align scheduling controls. |
+| Ledger backup and plan management | Validate ledger backup output, improve retries and mirror rotation, and surface record and plan-management status. The mirror is optional. |
+| Hours fill and reuse | Ledger insertion is off by default. When selected, it records the confirmed hours and can apply them to eligible waiting operations with the same drawing, part name and operation. Existing matches, ambiguity, revoked cards and ineligible quantities limit reuse. |
+| Ledger check and search | Refine Excel import diagnostics, export an importable three-sheet workbook, download a read-only seven-sheet report for append previews, and search scheduled and card tasks together. |
+
+The reconciliation tabs are `说明`, `系统有-CNC`, `系统有-铣床`, `系统有-钻床`, `Excel有系统没有`, `两边不同` and `红字问题`. They summarize the saved Excel preview and ledger history. Downloading the workbook leaves the ledger unchanged. Use the demo and test commands in the README to verify the fictional workflow, including same-machine conflicts, scan matching, hours reuse and a shared Dashboard view.
+
+This entry covers the GitHub source update. The fictional integration starts with constructed card data. Site installation, shop-floor acceptance, and distribution of a rebuilt Windows ZIP are outside this update. Dependency versions and AGPL-3.0-only licensing carry forward.
+
+## 简体中文
+
+| 更新 | 公开源码内容 |
+| --- | --- |
+| 排产发布 | 保留原有短工时与跨工作时段处理，补齐计划发布保护和排产界面联动。 |
+| 台账备份与计划管理 | 校验台账备份输出，改进重试和镜像轮换，展示记录及计划管理状态。镜像为可选配置。 |
+| 工时补录与复用 | 默认不勾选存入台账。选中后记录本次确认的工时，并可复用到图号、零件名称和工序一致且符合条件的待补工序。已有候选、歧义、撤销和不适用数量会限制复用。 |
+| 台账核对与联合搜索 | 改进 Excel 导入提示，提供三表可导回台账、追加预览七表只读核对，并让同一个搜索框筛选排产任务和流程卡任务。 |
+
+核对报告的七张表为「说明」「系统有-CNC」「系统有-铣床」「系统有-钻床」「Excel有系统没有」「两边不同」「红字问题」。报告整理导入预览和台账历史，下载前后台账内容一致。按 README 的演示与测试命令可检查同机冲突、扫码匹配、工时复用及看板汇总。
+
+本条记录适用于 GitHub 源码。虚构联调从构造的流程卡开始。现场安装、生产验收和重新打包 Windows 试用包未纳入本次更新。依赖版本及 AGPL-3.0-only 许可证沿用原版。
+
+---
+
 # v0.1.0-rc2 — Windows evaluation candidate
 
 ## English
